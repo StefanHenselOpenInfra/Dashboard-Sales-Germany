@@ -1,7 +1,10 @@
 // Open Infra Sales Dashboard — Service Worker
-// Strategy: stale-while-revalidate. Serves instantly from cache (works offline),
-// then refreshes the cache in the background so the next load has the latest data.
-const CACHE_NAME = 'oi-dashboard-v1';
+// Strategy:
+//  - index.html + data.json: NETWORK-FIRST (always try to get the latest version;
+//    fall back to cache only when offline). This is what makes the dashboard
+//    self-updating without any manual refresh action needed.
+//  - Everything else (icons, manifest): cache-first (rarely changes).
+const CACHE_NAME = 'oi-dashboard-v3-1202c';
 const SHELL_FILES = [
   './index.html',
   './manifest.json',
@@ -15,7 +18,6 @@ self.addEventListener('install', function(event) {
   event.waitUntil(
     caches.open(CACHE_NAME).then(function(cache) {
       return cache.addAll(SHELL_FILES).catch(function() {
-        // If a file is missing/unreachable, don't block install on it
         return Promise.resolve();
       });
     })
@@ -39,24 +41,33 @@ self.addEventListener('fetch', function(event) {
   var req = event.request;
   if (req.method !== 'GET') return;
 
-  // data.json is fetched with a cache-busting "?v=" query string on every load.
-  // Strip it for cache lookups so we can still serve a (slightly stale) copy offline.
   var isDataJson = req.url.indexOf('data.json') !== -1;
+  var isIndexHtml = req.url.indexOf('index.html') !== -1 || req.mode === 'navigate';
   var cacheKey = isDataJson ? req.url.split('?')[0] : req;
 
+  if (isDataJson || isIndexHtml) {
+    // Network-first: always fetch fresh when online, cache as offline fallback only.
+    event.respondWith(
+      fetch(req).then(function(res) {
+        if (res && res.status === 200) {
+          caches.open(CACHE_NAME).then(function(cache) { cache.put(cacheKey, res.clone()); });
+        }
+        return res;
+      }).catch(function() {
+        return caches.open(CACHE_NAME).then(function(cache) { return cache.match(cacheKey); });
+      })
+    );
+    return;
+  }
+
+  // Everything else: cache-first, refresh in background.
   event.respondWith(
     caches.open(CACHE_NAME).then(function(cache) {
-      return cache.match(cacheKey).then(function(cached) {
+      return cache.match(req).then(function(cached) {
         var networkFetch = fetch(req).then(function(res) {
-          if (res && res.status === 200) {
-            cache.put(cacheKey, res.clone());
-          }
+          if (res && res.status === 200) cache.put(req, res.clone());
           return res;
-        }).catch(function() {
-          return cached; // offline — fall back to whatever's cached (may be undefined)
-        });
-        // Serve cached copy immediately if we have one, refresh in background;
-        // otherwise wait for the network.
+        }).catch(function() { return cached; });
         return cached || networkFetch;
       });
     })
