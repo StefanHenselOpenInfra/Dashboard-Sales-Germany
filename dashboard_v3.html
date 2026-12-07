@@ -2071,11 +2071,11 @@ function render(){
   var _hideEarlyM=monthViewMode==='last4'||monthViewMode==='last2';var _hideMid=monthViewMode==='last2';
   var _nM=((settings.reportDate||'').slice(5,7)>='11');
   var _nD=((settings.reportDate||'').slice(5,7)>='12');var _hid={June:(_nM&&monthViewMode!=='all')||_hideMid,July:(_nM&&monthViewMode!=='all')||_hideMid,August:_hideMid||(_nM&&monthViewMode==='last2')||(_nD&&monthViewMode!=='all'),September:(_nM&&monthViewMode==='last2')||(_nD&&monthViewMode==='last2'),October:_nD&&monthViewMode==='last2'};
-  var _cw=[9,8,5,5,6,5,6,5,8,8,5];if(!_hideEarlyM)_cw.push(5,5,5);['June','July','August','September'].forEach(function(m){if(!_hid[m])_cw.push(5);});_cw.push(5);if(!_hid.October)_cw.push(5);_cw.push(5,5);
+  var _cw=[9,8,5,5,6,5,6,5,8,8,5];if(!_hideEarlyM)_cw.push(5,5,5);['June','July','August','September'].forEach(function(m){if(!_hid[m])_cw.push(5);});if(!_hid.October)_cw.push(5);_cw.push(5,5);
   var _cwSum=_cw.reduce(function(a,b){return a+b;},0);
   html+='<colgroup>'+_cw.map(function(w){return '<col style="width:'+(w*100/_cwSum).toFixed(2)+'%">';}).join('')+'</colgroup>';
   html+='<thead style="background:#FBF5ED;position:sticky;top:0;"><tr>';
-  [['Project','left'],['Status','left'],['HP','center'],['HC','center'],['Uptake','center'],['Target','center'],['Delta Target','center'],['Delta Sales','center'],['Type','left'],['Sales Agency','left'],['Build','center'],['March','center'],['April','center'],['May','center'],['June','center'],['July','center'],['August','center'],['September','center'],['October','center'],['November','center'],['December','center']].filter(function(col){return(!_hideEarlyM||['March','April','May'].indexOf(col[0])<0)&&!_hid[col[0]];}).forEach(function(col){
+  var _projColsF=[['Project','left'],['Status','left'],['HP','center'],['HC','center'],['Uptake','center'],['Target','center'],['Delta Target','center'],['Delta Sales','center'],['Type','left'],['Sales Agency','left'],['Build','center'],['March','center'],['April','center'],['May','center'],['June','center'],['July','center'],['August','center'],['September','center'],['October','center'],['November','center'],['December','center']].filter(function(col){return(!_hideEarlyM||['March','April','May'].indexOf(col[0])<0)&&!_hid[col[0]];});var _projNCols=_projColsF.length;_projColsF.forEach(function(col){
     var isDelta=col[0]==='Delta Target'||col[0]==='Delta Sales';
     var _colLbl=_monthNumLbl[col[0]]||col[0];
     html+='<th style="cursor:pointer;text-align:'+col[1]+';'+(isDelta?'background:rgba(200,103,80,0.13);border-left:4px solid #A8432E;border-right:4px solid #A8432E;':'')+'"'+(' onclick="projSortKey=\''+col[0]+'\';projSortDir=(projSortKey===\''+col[0]+'\'&&projSortDir===\'desc\')?\'asc\':\'desc\';render();"')+' title="'+(col[0]==='Build'?'Build start (calendar week) from Pipeline Open Infra 2027 PA':'')+'">'+_colLbl+' '+(projSortKey===col[0]?(projSortDir==='asc'?'↑':'↓'):'')+'</th>';
@@ -2209,12 +2209,12 @@ function render(){
   var _d2dIdle=Math.max(0,Math.round(_potExact)-_activeD2D);
   var _agSet=[];projs.forEach(function(r){if(r[2]&&_agSet.indexOf(r[2])<0)_agSet.push(r[2]);});
   var _agLbl=_agSet.length===1?_agSet[0]:'all selected agencies';
-  html+='<tr style="background:#FBF5ED;"><td colspan="30" style="padding:12px 14px;font-size:13px;color:#252121;">'+
+  html+='<tr style="background:#FBF5ED;"><td colspan="'+(typeof _projNCols!=='undefined'?_projNCols:30)+'" style="padding:12px 14px;font-size:13px;color:#252121;">'+
     '<b>'+esc(_agLbl)+'</b> &nbsp;·&nbsp; HP: <b>'+sumHP+'</b> &nbsp;·&nbsp; HC: <b>'+sumHC+'</b> &nbsp;·&nbsp; '+
     'Addresses without sales: <b>'+_openAddr+'</b> &nbsp;·&nbsp; '+
     '<b>Potential</b>: ÷ 300 (Base) / 500 (Build, HP0) = <span style="background:#C86750;color:#fff;border-radius:9999px;padding:3px 12px;font-weight:900;">'+_d2dPot+' D2D guys</span>'+
     '</td></tr>';
-  html+='<tr style="background:#FBF5ED;"><td colspan="30" style="padding:4px 14px 12px;font-size:13px;color:#252121;">'+
+  html+='<tr style="background:#FBF5ED;"><td colspan="'+(typeof _projNCols!=='undefined'?_projNCols:30)+'" style="padding:4px 14px 12px;font-size:13px;color:#252121;">'+
     '<b>missing D2D guys</b>: potential '+Math.round(_potExact)+' &minus; probably active '+_activeD2D+' ('+_salesCM+' sales &divide; '+_wdMF+' workdays &divide; 2 per day) &nbsp;=&nbsp; '+
     '<span style="background:#ea580c;color:#fff;border-radius:9999px;padding:3px 12px;font-weight:900;">'+_d2dIdle+' D2D guys</span>'+
     '</td></tr>';
