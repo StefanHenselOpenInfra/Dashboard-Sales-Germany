@@ -1669,14 +1669,14 @@ function render(){
     html+='<section id="sec-targets27" style="scroll-margin-top:70px;"><div class="container"><div class="card" style="margin-bottom:20px;">';
     html+='<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;"><h2>🎯 Target Overview 2027 — Sales vs. Target</h2></div><p style="color:#64748b;">Sold contacts (HC) &middot; yearly target split evenly across Q1&ndash;Q4 &middot; 2027 sales start 01.01.2027</p>';
     html+='<div style="overflow-x:auto;"><table style="width:100%;min-width:1300px;"><thead style="background:#f1f5f9;"><tr><th rowspan="2" style="text-align:left;">Category</th><th rowspan="2" style="text-align:right;">% of target</th>';
-    ['Q1','Q2','Q3','Q4','Total'].forEach(function(q){html+='<th colspan="4" style="text-align:center;border-left:1px solid #e2e8f0;">'+q+'</th>';});
+    ['Q1','Q2','Q3','Q4','Total'].forEach(function(q){html+='<th colspan="4" style="text-align:center;border-left:1px solid #e2e8f0;'+(q==='Total'?'background:#C86750;color:#fff;border-left:3px solid #C86750;':'')+'">'+(q==='Total'?'Year target 2027':q)+'</th>';});
     html+='</tr><tr>';
-    for(var i=0;i<5;i++)html+='<th style="text-align:right;border-left:1px solid #e2e8f0;">Target</th><th style="text-align:right;">Sales</th><th style="text-align:right;">Achieve&shy;ment</th><th style="text-align:right;">Delta</th>';
+    for(var i=0;i<5;i++){var _y=i===4?'background:#fbe4d8;color:#7c2d12;':'';html+='<th style="text-align:right;border-left:'+(i===4?'3px solid #C86750':'1px solid #e2e8f0')+';'+_y+'">Target</th><th style="text-align:right;'+_y+'">Sales</th><th style="text-align:right;'+_y+'">Achieve&shy;ment</th><th style="text-align:right;'+_y+(i===4?'border-right:3px solid #C86750;':'')+'">Delta</th>';}
     html+='</tr></thead><tbody>';
     rows.forEach(function(r){
       html+='<tr style="'+(r.tot?'font-weight:800;background:#f8fafc;':'')+'"><td>'+r.n+'</td><td style="text-align:right;">'+(r.t[0]*4/tt*100).toFixed(1)+'%</td>';
       for(var i=0;i<4;i++)html+=cell(r.t[i],r.a[i]);
-      html+=cell(r.t[0]+r.t[1]+r.t[2]+r.t[3],r.a[0]+r.a[1]+r.a[2]+r.a[3])+'</tr>';
+      var _yc=cell(r.t[0]+r.t[1]+r.t[2]+r.t[3],r.a[0]+r.a[1]+r.a[2]+r.a[3]).split('<td style="').join('<td style="background:#fff4ec;');var _yi=_yc.indexOf('<td style="');_yc=_yc.slice(0,_yi)+'<td style="border-left:3px solid #C86750;'+_yc.slice(_yi+11);var _yl=_yc.lastIndexOf('<td style="');_yc=_yc.slice(0,_yl)+'<td style="border-right:3px solid #C86750;'+_yc.slice(_yl+11);html+=_yc+'</tr>';
     });
     html+='</tbody></table></div><div style="margin-top:16px;">';
     rows.forEach(function(r){
@@ -1697,7 +1697,7 @@ function render(){
       html+='</div>';
       [['Q1',tt/4],['Q2',tt/4],['Q3',tt/4],['Q4',tt/4],['Total 2027',tt]].forEach(function(q){
         var v=split(q[1]);
-        html+='<div style="display:flex;align-items:center;gap:8px;font-size:11px;margin:4px 0;"><span style="width:70px;font-weight:700;">'+q[0]+'</span><div style="flex:1;display:flex;height:26px;border-radius:6px;overflow:hidden;background:#e2e8f0;">';
+        var _yt=q[0]==='Total 2027';html+='<div style="display:flex;align-items:center;gap:8px;font-size:11px;margin:'+(_yt?'10px 0 4px':'4px 0')+';'+(_yt?'border:2px solid #C86750;border-radius:8px;padding:6px;background:#fff4ec;':'')+'"><span style="width:70px;font-weight:700;'+(_yt?'color:#C86750;':'')+'">'+q[0]+'</span><div style="flex:1;display:flex;height:26px;border-radius:6px;overflow:hidden;background:#e2e8f0;">';
         ps.forEach(function(p,i){var w=v[i]/q[1]*100;html+='<div title="'+esc(p.n)+': '+v[i]+' ('+(p.y/sum*100).toFixed(1)+'%)" style="width:'+w+'%;background:'+col[i%col.length]+';color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden;white-space:nowrap;">'+(w>=5?v[i]:'')+'</div>';});
         html+='</div><span style="width:60px;text-align:right;font-weight:700;">'+q[1]+'</span></div>';
       });
