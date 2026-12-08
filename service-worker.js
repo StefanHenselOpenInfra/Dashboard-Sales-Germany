@@ -4,7 +4,7 @@
 //    fall back to cache only when offline). This is what makes the dashboard
 //    self-updating without any manual refresh action needed.
 //  - Everything else (icons, manifest): cache-first (rarely changes).
-const CACHE_NAME = 'oi-dashboard-v3-1207f';
+const CACHE_NAME = 'oi-dashboard-v3-1208a';
 const SHELL_FILES = [
   './index.html',
   './manifest.json',
