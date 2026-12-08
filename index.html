@@ -2033,7 +2033,7 @@ function render(){
   html+=_pmf('act','Activity',['All','Inaktiv 2 Mon.','Noch kein Sales'],activityFilter);
   html+='<div><label style="'+_filterLbl+'">Sort by</label><div style="display:flex;gap:8px;">';
   html+='<select onchange="projSortKey=this.value;render();" style="flex:1;">';
-  var _monthNumLbl={Deadline:'Deadline',Build:'Build 27',March:'03',April:'04',May:'05',June:'06',July:'07',August:'08',September:'09',October:'10',November:'11',December:'12'};
+  var _monthNumLbl={Deadline:'Deadline Sales',Build:'Build 27',March:'03',April:'04',May:'05',June:'06',July:'07',August:'08',September:'09',October:'10',November:'11',December:'12'};
   ['Project','HP','HC','Uptake','Target','Delta Target','Type','Sales Agency','Deadline','Build','March','April','May','June','July','August','September','October','November','December'].forEach(function(k){html+='<option value="'+k+'"'+(projSortKey===k?' selected':'')+'>'+(_monthNumLbl[k]||k)+'</option>';});
   html+='</select>';
   html+='<button class="btn btn-dark" onclick="projSortDir=projSortDir===\'asc\'?\'desc\':\'asc\';render();">'+(projSortDir==='asc'?'↑':'↓')+'</button>';
@@ -2081,7 +2081,7 @@ function render(){
   var _projColsF=[['Project','left'],['Status','left'],['HP','center'],['HC','center'],['Uptake','center'],['Target','center'],['Delta Target','center'],['Delta Sales','center'],['Type','left'],['Sales Agency','left'],['Deadline','center'],['Build','center'],['March','center'],['April','center'],['May','center'],['June','center'],['July','center'],['August','center'],['September','center'],['October','center'],['November','center'],['December','center']].filter(function(col){return(!_hideEarlyM||['March','April','May'].indexOf(col[0])<0)&&!_hid[col[0]];});var _projNCols=_projColsF.length;_projColsF.forEach(function(col){
     var isDelta=col[0]==='Delta Target'||col[0]==='Delta Sales';
     var _colLbl=_monthNumLbl[col[0]]||col[0];
-    html+='<th style="cursor:pointer;text-align:'+col[1]+';'+(isDelta?'background:rgba(200,103,80,0.13);border-left:4px solid #A8432E;border-right:4px solid #A8432E;':'')+'"'+(' onclick="projSortKey=\''+col[0]+'\';projSortDir=(projSortKey===\''+col[0]+'\'&&projSortDir===\'desc\')?\'asc\':\'desc\';render();"')+' title="'+(col[0]==='Deadline'?'Deadline = 6 Wochen vor Build-KW (Build 27)':col[0]==='Build'?'Build start (calendar week) from Pipeline Open Infra 2027 PA':'')+'">'+_colLbl+' '+(projSortKey===col[0]?(projSortDir==='asc'?'↑':'↓'):'')+'</th>';
+    html+='<th style="cursor:pointer;text-align:'+col[1]+';'+(isDelta?'background:rgba(200,103,80,0.13);border-left:4px solid #A8432E;border-right:4px solid #A8432E;':'')+'"'+(' onclick="projSortKey=\''+col[0]+'\';projSortDir=(projSortKey===\''+col[0]+'\'&&projSortDir===\'desc\')?\'asc\':\'desc\';render();"')+' title="'+(col[0]==='Deadline'?'Deadline Sales = 6 Wochen vor Build-KW (Build 27)':col[0]==='Build'?'Build start (calendar week) from Pipeline Open Infra 2027 PA':'')+'">'+_colLbl+' '+(projSortKey===col[0]?(projSortDir==='asc'?'↑':'↓'):'')+'</th>';
   });
   html+='</tr></thead><tbody>';
   var runCoaMissingProjs=[];
@@ -2144,7 +2144,7 @@ function render(){
     html+='<td style="padding:3px 8px;text-align:center;font-size:13px;font-weight:900;color:'+deltaSalesColor+' !important;background:rgba(200,103,80,0.06);border-left:4px solid #A8432E;border-right:4px solid #A8432E;">'+deltaSalesCell+'</td>';
     html+='<td style="padding:3px 8px;font-size:12px;white-space:nowrap;">'+esc(normType(r[1]))+'</td>';
     html+='<td style="padding:3px 8px;font-size:12px;white-space:nowrap;">'+esc(r[2])+'</td>';
-    var _dl=_deadlineInfo(r[0]);html+='<td style="padding:3px 8px;text-align:center;font-size:12px;white-space:nowrap;'+(_dl?('font-weight:700;color:'+(_dl.overdue?'#dc2626':_dl.soon?'#ea580c':'#1f2937')+' !important;'):'color:#9ca3af;')+'" title="'+(_dl?('Deadline ab Montag '+_dl.date):'')+'">'+(_dl?esc(_dl.lbl):'—')+'</td>';
+    var _dl=_deadlineInfo(r[0]);html+='<td style="padding:3px 8px;text-align:center;font-size:12px;white-space:nowrap;'+(_dl?('font-weight:700;color:'+(_dl.overdue?'#dc2626':_dl.soon?'#ea580c':'#1f2937')+' !important;'):'color:#9ca3af;')+'" title="'+(_dl?('Deadline Sales ab Montag '+_dl.date):'')+'">'+(_dl?esc(_dl.lbl):'—')+'</td>';
     html+='<td style="padding:3px 8px;text-align:center;font-size:12px;white-space:nowrap;'+(buildKW[r[0]]?'font-weight:700;color:#b45309 !important;':'color:#9ca3af;')+'">'+(buildKW[r[0]]?esc(buildKW[r[0]]):'—')+'</td>';
     if(!_hideEarlyM){
     html+='<td style="padding:3px 8px;text-align:center;font-size:12px;color:#000;">'+(r[3]||0)+'</td>';
