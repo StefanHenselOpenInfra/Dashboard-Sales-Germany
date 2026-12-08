@@ -665,7 +665,7 @@ function svgLineChart(data,refY,refLabel,maxY,color,refY2,refLabel2,refSteps,ext
   if(_lastA<n-1){
     var _pc='#c86a4e',_x0=px(_lastA)+(px(_lastA+1)-px(_lastA))/2;
     planSvg+='<rect x="'+_x0+'" y="'+PT+'" width="'+(W-PR-_x0)+'" height="'+IH+'" fill="#f6efe9" opacity="0.7"/>';
-    planSvg+='<text x="'+(_x0+6)+'" y="'+(PT-8)+'" font-size="11" font-weight="800" fill="'+_pc+'">Plan 2027 · target 9,600 (school holidays BB/NI/BY at half pace, Jan max. 500)</text>';
+    planSvg+='<text x="'+(_x0+6)+'" y="'+(PT-8)+'" font-size="11" font-weight="800" fill="'+_pc+'">'+(data[_lastA+1].planLabel||'Plan 2027 · target 9,600 (school holidays BB/NI/BY at half pace, Jan max. 500)')+'</text>';
     planSvg+='<polyline points="'+data.slice(_lastA).map(function(d,j){return px(_lastA+j)+','+py(d.value||0);}).join(' ')+'" fill="none" stroke="'+_pc+'" stroke-width="3" stroke-dasharray="8,5" stroke-linejoin="round"/>';
   }
   var _aD=data.filter(function(d){return !d.plan;});
@@ -1882,13 +1882,19 @@ function render(){
   html+='<div class="card" style="border:2px solid #E4A489;">';
   html+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">';
   var _dq2=+(1400/(S.q2WorkingDays||65)).toFixed(1),_dq3=+(2950/(S.q3WorkingDays||66)).toFixed(1),_dq4=+(2250/(S.q4WorkingDays||59)).toFixed(1);
-  html+='<div><h2>Daily Sales Average 2026'+esc(chartAgencyLabel)+'</h2><p style="color:#64748b;">'+(_fp?'Avg daily sales Jan–'+(_repM2>=12?'Dec':_repM2>=11?'Nov':'Oct')+' filtered':'Jan–Dec &middot; <span style="color:#ef4444;font-weight:700;">── Target/day: Q2 1400 &rarr; '+_dq2+' &middot; Q3 2950 &rarr; '+_dq3+' &middot; Q4 2250 &rarr; '+_dq4+'</span>')+'</p></div>';
+  html+='<div><h2>Daily Sales Average 2026'+(_fp?'':'/2027')+esc(chartAgencyLabel)+'</h2><p style="color:#64748b;">'+(_fp?'Avg daily sales Jan–'+(_repM2>=12?'Dec':_repM2>=11?'Nov':'Oct')+' filtered':'Jan–Dec &middot; <span style="color:#ef4444;font-weight:700;">── Target/day: Q2 1400 &rarr; '+_dq2+' &middot; Q3 2950 &rarr; '+_dq3+' &middot; Q4 2250 &rarr; '+_dq4+'</span>')+'</p></div>';
   if(selectedAgencies&&selectedAgencies.length===1&&agencyLogos[selectedAgencies[0]]){html+=agencyLogos[selectedAgencies[0]].replace('<svg ','<svg style="height:42px;width:auto;border-radius:6px;" ');}
-  html+='<span class="badge tag-success">2026</span></div>';
+  html+='<span class="badge tag-success">'+(_fp?'2026':'2026/2027')+'</span></div>';
   var _q3d=+(q3Monthly/22).toFixed(1),_q4d=+(q4Monthly/22).toFixed(1);
   // Nur Q3/Q4-Kennzeichnung ohne Zahl im Label — der Zahlenwert steht schon am Datenpunkt selbst und würde sonst mit ihm kollidieren (z.B. Nov/Dez)
   var _dailySteps=_fp?undefined:[{y:_dq2,x1:3,x2:6,color:'#ef4444',label:'Q2 '+_dq2},{y:_dq3,x1:6,x2:9,color:'#ef4444',label:'Q3 '+_dq3},{y:_dq4,x1:9,x2:11,color:'#ef4444',label:'Q4 '+_dq4}];
-  html+=svgLineChart(dailyData,undefined,undefined,undefined,'#363E36',undefined,undefined,_dailySteps);
+  var _dd27=dailyData;
+  if(!_fp&&typeof salesPlan2027!=='undefined'){
+    var _wd27=[20,20,21,22,19,22,22,22,22,21,22,23]; /* working days 2027 (Mon-Fri minus nationwide holidays) */
+    var _m27d=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    _dd27=dailyData.map(function(d){var c={};for(var k in d)c[k]=d[k];c.month=d.month+' 26';return c;}).concat(salesPlan2027.map(function(v,i){return {month:_m27d[i]+' 27',value:Math.round(v/_wd27[i]*10)/10,plan:true,planLabel:'Plan 2027 · daily average = Sales Plan 2027 / working days'};}));
+  }
+  html+=svgLineChart(_dd27,undefined,undefined,undefined,'#363E36',undefined,undefined,_dailySteps);
   html+='</div>';
 
   // ── SALES PER DAY / MONTH SELECTOR ──
