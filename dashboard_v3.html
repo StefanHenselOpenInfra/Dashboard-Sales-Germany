@@ -652,7 +652,7 @@ function svgBarChart(data,color,targetVal){
   return'<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;">'+gridLines+avgLine+bars+vals+labels+'</svg>';
 }
 function svgLineChart(data,refY,refLabel,maxY,color,refY2,refLabel2,refSteps,extra){
-  var W=(data.length>12?1100:700),H=310,PL=50,PR=20,PT=60,PB=40;
+  var W=1100,H=310,PL=50,PR=20,PT=60,PB=40;
   var IW=W-PL-PR,IH=H-PT-PB;
   var n=data.length;
   var maxVal=maxY||Math.max.apply(null,data.map(function(d){return d.value||0;}).concat(extra?extra.values:[]))*1.2||100;
@@ -1846,7 +1846,7 @@ function render(){
   html+='</tbody></table></div></div></div></section>';
 
   // ── SALES DEVELOPMENT ──
-  html+='<section id="sec-sales" style="scroll-margin-top:70px;padding:20px 0;"><div class="container"><div style="max-width:1100px;margin:0 auto;">';
+  html+='<section id="sec-sales" style="scroll-margin-top:70px;padding:20px 0;"><div class="container"><div>';
   html+='<div class="card" style="border:2px solid #E4A489;">';
   html+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">';
   html+='<div><h2>Sales Development 2026/2027'+esc(chartAgencyLabel)+'</h2><p style="color:#64748b;">'+(salesDevTypeFilter!=='All'?('Jan–'+(_repM2>=12?'Dec':_repM2>=11?'Nov':'Oct')+' &middot; Type: <b>'+salesDevTypeFilter+'</b> &middot; <span style="color:#ef4444;font-weight:700;">┅ Ø '+_typeQ3Target+'/Month Q3 Target (proportional)</span>'+(_typeQ4Month>0?' &middot; <span style="color:#ea580c;font-weight:700;">┅ Ø '+_typeQ4Month+'/Month needed Q4 (incl. Δ '+(_typeQ4Delta>0?'+':'')+_typeQ4Delta+')</span>':'')):(_fp?'Jan–'+(_repM2>=12?'Dec':_repM2>=11?'Nov':'Oct')+' filtered':'Jan–Dec &middot; Q3 Target adj. <b>'+q3Needed+'</b> &middot; Q4 Target adj. <b>'+q4Needed+'</b> &middot; <span style="color:#ef4444;font-weight:700;">── Ø '+remMonthly+'/Month (Sep–Dec cumulative)</span>'))+'</p></div>';
@@ -1878,7 +1878,7 @@ function render(){
 
 
   // ── DAILY AVERAGE ──
-  html+='<section id="sec-daily" style="scroll-margin-top:70px;padding:20px 0;"><div class="container"><div style="max-width:1100px;margin:0 auto;">';
+  html+='<section id="sec-daily" style="scroll-margin-top:70px;padding:20px 0;"><div class="container"><div>';
   html+='<div class="card" style="border:2px solid #E4A489;">';
   html+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">';
   var _dq2=+(1400/(S.q2WorkingDays||65)).toFixed(1),_dq3=+(2950/(S.q3WorkingDays||66)).toFixed(1),_dq4=+(2250/(S.q4WorkingDays||59)).toFixed(1);
