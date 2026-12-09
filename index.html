@@ -1871,7 +1871,7 @@ function render(){
   var _sd27=salesData;
   if(salesDevTypeFilter==='All'&&!_fp&&typeof salesPlan2027!=='undefined'){
     var _m27=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    _sd27=salesData.map(function(d){var c={};for(var k in d)c[k]=d[k];c.month=d.month+' 26';return c;}).concat(salesPlan2027.map(function(v,i){return {month:_m27[i]+' 27',value:v,plan:true};}));
+    _sd27=salesData.map(function(d){var c={};for(var k in d)c[k]=d[k];c.month=d.month+' 26';return c;}).concat((Array.isArray(salesPlan2027)?salesPlan2027:salesPlan2027.values).map(function(v,i){return {month:_m27[i]+' 27',value:v,plan:true};}));
   }
   html+=svgLineChart(_sd27,_allTargetRefY,_allTargetRefLabel,undefined,'#3182ce',undefined,undefined,_salesSteps,_ofExtra);
   html+='</div></div></section>';
@@ -1892,7 +1892,7 @@ function render(){
   if(!_fp&&typeof salesPlan2027!=='undefined'){
     var _wd27=[20,20,21,22,19,22,22,22,22,21,22,23]; /* working days 2027 (Mon-Fri minus nationwide holidays) */
     var _m27d=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    _dd27=dailyData.map(function(d){var c={};for(var k in d)c[k]=d[k];c.month=d.month+' 26';return c;}).concat(salesPlan2027.map(function(v,i){return {month:_m27d[i]+' 27',value:Math.round(v/_wd27[i]*10)/10,plan:true,planLabel:'Plan 2027 · daily average = Sales Plan 2027 / working days'};}));
+    _dd27=dailyData.map(function(d){var c={};for(var k in d)c[k]=d[k];c.month=d.month+' 26';return c;}).concat((Array.isArray(salesPlan2027)?salesPlan2027:salesPlan2027.values).map(function(v,i){return {month:_m27d[i]+' 27',value:Math.round(v/_wd27[i]*10)/10,plan:true,planLabel:'Plan 2027 · daily average = Sales Plan 2027 / working days'};}));
   }
   html+=svgLineChart(_dd27,undefined,undefined,undefined,'#363E36',undefined,undefined,_dailySteps);
   html+='</div>';
