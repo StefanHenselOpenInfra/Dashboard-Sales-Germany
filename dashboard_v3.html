@@ -1650,14 +1650,14 @@ function render(){
     html+='<section id="sec-targets" style="scroll-margin-top:70px;"><div class="container"><div class="card" style="margin-bottom:20px;">';
     html+='<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;"><h2>🎯 Target Overview 2026 — Sales vs. Target</h2><div><button onclick="window.setTgtMode(\'now\')" style="padding:6px 14px;border-radius:8px 0 0 8px;border:1px solid #94a3b8;cursor:pointer;font-weight:700;background:'+(_fcM?'#fff;color:#334155':'#363E36;color:#fff')+'">Today (actual)</button><button onclick="window.setTgtMode(\'fc\')" style="padding:6px 14px;border-radius:0 8px 8px 0;border:1px solid #94a3b8;border-left:0;cursor:pointer;font-weight:700;background:'+(_fcM?'#363E36;color:#fff':'#fff;color:#334155')+'">31.12.2026 (forecast)</button></div></div><p style="color:#64748b;margin:4px 0 12px;">'+(_fcM?'Q2/Q3 final, Q4 = forecast at current pace (as of '+esc(String(settings.srDate||''))+')':'Sales per SR (as of '+esc(String(settings.srDate||''))+'); Q4 running.')+'</p>';
     html+='<div style="overflow-x:auto;"><table style="width:100%;min-width:900px;"><thead style="background:#f1f5f9;"><tr><th rowspan="2" style="text-align:left;">Category</th>';
-    ['Q2','Q3','Q4','Total'].forEach(function(q){html+='<th colspan="4" style="text-align:center;border-left:1px solid #e2e8f0;">'+q+'</th>';});
+    ['Q2','Q3','Q4','Total'].forEach(function(q){html+='<th colspan="4" style="text-align:center;'+(q==='Total'?'border:3px solid #C86750;border-bottom:none;':'border-left:1px solid #e2e8f0;')+'">'+q+'</th>';});
     html+='</tr><tr>';
-    for(var i=0;i<4;i++)html+='<th style="text-align:right;border-left:1px solid #e2e8f0;">Target</th><th style="text-align:right;">Sales</th><th style="text-align:right;">Achieve&shy;ment</th><th style="text-align:right;">Delta</th>';
+    for(var i=0;i<4;i++)html+='<th style="text-align:right;border-left:'+(i===3?'3px solid #C86750':'1px solid #e2e8f0')+';">Target</th><th style="text-align:right;">Sales</th><th style="text-align:right;">Achieve&shy;ment</th><th style="text-align:right;'+(i===3?'border-right:3px solid #C86750;':'')+'">Delta</th>';
     html+='</tr></thead><tbody>';
     rows.forEach(function(r){
       html+='<tr style="'+(r.tot?'font-weight:800;background:#f8fafc;':'')+'"><td>'+r.n+'</td>';
       for(var i=0;i<3;i++)html+=cell(r.t[i],r.a[i]);
-      html+=cell(r.t[0]+r.t[1]+r.t[2],r.a[0]+r.a[1]+r.a[2])+'</tr>';
+      var _tc=cell(r.t[0]+r.t[1]+r.t[2],r.a[0]+r.a[1]+r.a[2]);var _bb=r.tot?'border-bottom:3px solid #C86750;':'';_tc=_tc.split('<td style="').join('<td style="'+_bb);var _ti=_tc.indexOf('<td style="');_tc=_tc.slice(0,_ti)+'<td style="border-left:3px solid #C86750;'+_tc.slice(_ti+11);var _tl=_tc.lastIndexOf('<td style="');_tc=_tc.slice(0,_tl)+'<td style="border-right:3px solid #C86750;'+_tc.slice(_tl+11);html+=_tc+'</tr>';
     });
     html+='</tbody></table></div>';
     // Chart: Zielerreichung % je Category/Quartal als Balken
