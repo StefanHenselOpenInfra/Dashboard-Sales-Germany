@@ -2253,6 +2253,7 @@ function render(){
   // ── TARGET REACHED SECTION ──
   var trProjs=projectRows.filter(function(r){return targetReachedSection.indexOf(r[0])>=0&&(!selectedAgencies||selectedAgencies.indexOf(r[2])>=0)&&(!trSearch||trSearch.toLowerCase().trim().split(/\s+/).every(function(w){return !w||(r[0]+' '+r[2]+' '+r[1]).toLowerCase().includes(w);}));});
   var cutOffAddressProjs=['DE-BB Zossen P4'];
+  var congratsMailProjs={'DE-NI Salzhausen Eyendorf P7':'24.12.2026','DE-NI Salzhausen - Vierhöfen Combined P2-1':'24.12.2026'};
   if(trProjs.length>0){
     html+='<section id="sec-target-reached" style="scroll-margin-top:70px;"><style>#sec-target-reached td{padding-top:3px!important;padding-bottom:3px!important;line-height:1.25}#sec-target-reached td:not(:first-child){white-space:nowrap}#sec-target-reached table.tr3m th:nth-child(n+9):nth-child(-n+15),#sec-target-reached table.tr3m td:nth-child(n+9):nth-child(-n+15){display:none}</style><div class="container">';
     html+='<div class="card" style="border:2px solid #1d4ed8;background:#f0f7ff;">';
@@ -2295,7 +2296,7 @@ function render(){
       var julVal=r[9]||0;
       var sepVal=projectSepDelta[r[0]]||0;var octVal=projectOctDelta[r[0]]||0;var novVal=projectNovDelta[r[0]]||0;var decVal=projectDecDelta[r[0]]||0;
       html+='<tr style="background:'+(i%2===0?'#f0f7ff':'#e0effe')+'">';
-      html+='<td style="padding:8px;font-weight:700;">'+(bobUrl?'<a href="'+bobUrl+'" target="_blank" style="color:#1d4ed8;text-decoration:none;border-bottom:1px dotted #1d4ed8;" title="Open in BoB">'+esc(r[0])+'</a>':esc(r[0]))+(cutOffAddressProjs.indexOf(r[0])>=0?'<span style="margin-left:8px;background:#fff;color:#dc2626;border:2px solid #dc2626;border-radius:6px;padding:1px 8px;font-size:10px;font-weight:900;white-space:nowrap;">cut off addresses</span>':'')+'</td>';
+      html+='<td style="padding:8px;font-weight:700;">'+(bobUrl?'<a href="'+bobUrl+'" target="_blank" style="color:#1d4ed8;text-decoration:none;border-bottom:1px dotted #1d4ed8;" title="Open in BoB">'+esc(r[0])+'</a>':esc(r[0]))+(cutOffAddressProjs.indexOf(r[0])>=0?'<span style="margin-left:8px;background:#fff;color:#dc2626;border:2px solid #dc2626;border-radius:6px;padding:1px 8px;font-size:10px;font-weight:900;white-space:nowrap;">cut off addresses</span>':'')+(congratsMailProjs[r[0]]?'<span title="Glückwunsch-Mail an alle Unterzeichner versendet am '+congratsMailProjs[r[0]]+'" style="margin-left:8px;background:#fff;color:#16a34a;border:2px solid #16a34a;border-radius:6px;padding:1px 8px;font-size:10px;font-weight:900;white-space:nowrap;">✉ Glückwunsch-Mail '+congratsMailProjs[r[0]].slice(0,6)+'</span>':'')+'</td>';
       html+='<td style="padding:8px;text-align:center;color:#475569;font-size:12px;">'+(hp>0?hp:'—')+'</td>';
       html+='<td style="padding:8px;text-align:center;font-weight:700;">'+hc+'</td>';
       html+='<td style="padding:8px;text-align:center;font-weight:900;color:'+uptakeColor+';">'+uptakePct+'</td>';
