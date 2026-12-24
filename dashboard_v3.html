@@ -994,7 +994,7 @@ function render(){
   ];
 
   // filter/sort projects
-  var importantProjs=['DE-NI Appel P1','DE-BB Diehlo P1','DE-BB Diensdorf-Radlow-Rietz Neuendorf','DE-BB Schöneiche P11','DE-BB Grünheide P3','DE-BB Grünheide P1','DE-BB Grünheide P5','DE-BB Amt Scharmützelsee P3','DE-BB Amt Scharmützelsee P4','DE-BB Amt Scharmützelsee P5','DE-BB Beetzsee P4','DE-BB Beetzsee P3','DE-NI Salzhausen Eyendorf P7','DE-NI Salzhausen - Vierhöfen Combined P2-1','DE-BB Seddiner See P2','DE-BB Heidesee P7','DE-BB Gosen-Neu Zittau P4','DE-NI Rinteln P1','DE-NI Rinteln P2','DE-BB Linthe-Bruck P1','DE-BB Kloster Lehnin P1','DE-BB Gosen-Neu Zittau P2','DE-BB Gosen-Neu Zittau P3','DE-BB Grünheide P4-P6-P7','DE-BB Groß Schulzendorf-Wietstock-Märkisch Wilmers','DE-BB Beetzsee P5','DE-BB Berkenbrück P1','DE-BB Schönwalde-Glien P7'];
+  var importantProjs=['DE-NI Appel P1','DE-BB Diehlo P1','DE-BB Diensdorf-Radlow-Rietz Neuendorf','DE-BB Schöneiche P11','DE-BB Grünheide P3','DE-BB Grünheide P1','DE-BB Grünheide P5','DE-BB Amt Scharmützelsee P3','DE-BB Amt Scharmützelsee P4','DE-BB Amt Scharmützelsee P5','DE-BB Beetzsee P4','DE-NI Salzhausen Eyendorf P7','DE-NI Salzhausen - Vierhöfen Combined P2-1','DE-BB Seddiner See P2','DE-BB Heidesee P7','DE-BB Gosen-Neu Zittau P4','DE-NI Rinteln P2','DE-BB Linthe-Bruck P1','DE-BB Kloster Lehnin P1','DE-BB Gosen-Neu Zittau P2','DE-BB Gosen-Neu Zittau P3','DE-BB Grünheide P4-P6-P7','DE-BB Groß Schulzendorf-Wietstock-Märkisch Wilmers','DE-BB Beetzsee P5','DE-BB Berkenbrück P1','DE-BB Schönwalde-Glien P7'];
   var projs=projectRows.filter(function(r){
     if(targetReachedSection.indexOf(r[0])>=0) return false;
     var _calcHC=r[1]==='HP0'?(r[8]||0):((r[8]||0)+(r[3]||0)+(r[4]||0)+(r[5]||0)+(r[6]||0)+(r[9]||0));
