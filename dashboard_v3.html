@@ -343,7 +343,7 @@ function pmfClear(k){_pmfArr(k).length=0;pmfOpen='';render();}
 document.addEventListener('click',function(e){if(pmfOpen&&!e.target.closest('.pmf-wrap')){pmfOpen='';render();}});
 var projectSearch='', typeFilter=[], salesFilter=[], activityFilter=[], pmfOpen='', projSortKey='Delta Target', projSortDir='asc', monthViewMode='last2', importantFilter='all';
 var trSortKey='HC', trSortDir='desc', trSearch='', trAllMonths=false;
-var pushMailProjs={'DE-NI Rinteln P1':'24.12.2026','DE-BB Beetzsee P3':'24.12.2026'};
+var pushMailProjs={'DE-NI Rinteln P1':'24.12.2026','DE-BB Beetzsee P3':'24.12.2026','DE-BB Teupitz P4':'24.12.2026'};
 function _pushBadge(n){return pushMailProjs[n]?'<span title="Pushmail (ICE will abfahren) an alle Unterzeichner am '+pushMailProjs[n]+'" style="margin-left:8px;background:#fff;color:#1d4ed8;border:2px solid #1d4ed8;border-radius:6px;padding:1px 8px;font-size:10px;font-weight:900;white-space:nowrap;">📣 Pushmail '+pushMailProjs[n].slice(0,6)+'</span>':'';}
 var funnelSearch='', funnelTypeFilter=[], funnelTypeDropdownOpen=false, funnelRegionFilter='All', funnelConsultantFilter='All', funnelAgencyFilter=[], funnelAgencyDropdownOpen=false, funnelSortKey='Prio', funnelSortDir='desc';
 function _fPill(on,fn,arg,label){return '<button onclick="'+fn+'(\''+String(arg).replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\')" style="cursor:pointer;border:2px solid '+(on?'#1e293b':'#cbd5e1')+';background:'+(on?'#1e293b':'#fff')+';color:'+(on?'#fff':'#64748b')+';border-radius:9999px;padding:4px 14px;font-size:12px;font-weight:900;">'+label+'</button>';}
