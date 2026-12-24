@@ -2254,7 +2254,7 @@ function render(){
   var trProjs=projectRows.filter(function(r){return targetReachedSection.indexOf(r[0])>=0&&(!selectedAgencies||selectedAgencies.indexOf(r[2])>=0)&&(!trSearch||trSearch.toLowerCase().trim().split(/\s+/).every(function(w){return !w||(r[0]+' '+r[2]+' '+r[1]).toLowerCase().includes(w);}));});
   var cutOffAddressProjs=['DE-BB Zossen P4'];
   if(trProjs.length>0){
-    html+='<section id="sec-target-reached" style="scroll-margin-top:70px;"><div class="container">';
+    html+='<section id="sec-target-reached" style="scroll-margin-top:70px;"><style>#sec-target-reached td{padding-top:3px!important;padding-bottom:3px!important;line-height:1.25}#sec-target-reached td:not(:first-child){white-space:nowrap}</style><div class="container">';
     html+='<div class="card" style="border:2px solid #1d4ed8;background:#f0f7ff;">';
     html+='<div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;"><h2 style="color:#1d4ed8;display:flex;align-items:center;">🏆 Target reached'+_cardLogo()+'</h2><input value="'+esc(trSearch)+'" id="search-tr" placeholder="Search project..." style="margin-left:auto;min-width:220px;padding:8px 12px;border:1px solid #bfdbfe;border-radius:8px;font-size:13px;" onkeydown="if(event.key===String.fromCharCode(13)){event.preventDefault();}" oninput="trSearch=this.value;render();"></div>';
     html+='<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;">';
