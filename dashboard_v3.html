@@ -2253,7 +2253,7 @@ function render(){
   // ── TARGET REACHED SECTION ──
   var trProjs=projectRows.filter(function(r){return targetReachedSection.indexOf(r[0])>=0&&(!selectedAgencies||selectedAgencies.indexOf(r[2])>=0)&&(!trSearch||trSearch.toLowerCase().trim().split(/\s+/).every(function(w){return !w||(r[0]+' '+r[2]+' '+r[1]).toLowerCase().includes(w);}));});
   var cutOffAddressProjs=[];
-  var congratsMailProjs={'DE-NI Salzhausen Eyendorf P7':'24.12.2026','DE-NI Salzhausen - Vierhöfen Combined P2-1':'24.12.2026'};
+  var congratsMailProjs={'DE-NI Salzhausen Eyendorf P7':'24.12.2026','DE-NI Salzhausen - Vierhöfen Combined P2-1':'24.12.2026','DE-BB Amt Scharmützelsee P0':'24.12.2026','DE-BB Amt Scharmützelsee P1':'24.12.2026','DE-BB Groß Schulzendorf-Wietstock-Märkisch Wilmersdorf':'24.12.2026'};
   if(trProjs.length>0){
     html+='<section id="sec-target-reached" style="scroll-margin-top:70px;"><style>#sec-target-reached td{padding-top:3px!important;padding-bottom:3px!important;line-height:1.25}#sec-target-reached td:not(:first-child){white-space:nowrap}#sec-target-reached table.tr3m th:nth-child(n+9):nth-child(-n+15),#sec-target-reached table.tr3m td:nth-child(n+9):nth-child(-n+15){display:none}</style><div class="container">';
     html+='<div class="card" style="border:2px solid #1d4ed8;background:#f0f7ff;">';
