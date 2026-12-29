@@ -403,8 +403,11 @@ function oneflowHeatHtml(){
     }
     s+='</tr>';
   }
+  s+='<tr><td style="color:#0f172a;font-weight:700;text-align:right;padding-right:6px;border-top:2px solid #E4A489;">&Oslash; Tag</td>';
+  for(var w=0;w<7;w++){var dv=occ[w]?dayTot[w]/occ[w]:0;s+='<td title="'+names[w]+': '+dayTot[w]+' signings / '+occ[w]+' day(s)" style="background:#FDF0E8;color:#0f172a;font-weight:700;text-align:center;border-radius:3px;height:22px;border-top:2px solid #E4A489;">'+(occ[w]?dv.toFixed(1).replace('.',','):'')+'</td>';}
+  s+='</tr>';
   s+='</tbody></table></div>';
-  s+='<p style="font-size:11px;color:#94a3b8;margin-top:8px;">Source: OneFlow signing notifications (Outlook), from 14.11.2026 13:31. Values = &Oslash; signings per weekday occurrence in that hour.</p></div>';
+  s+='<p style="font-size:11px;color:#94a3b8;margin-top:8px;">Source: OneFlow signing notifications (Outlook), from 14.11.2026 13:31. Values = &Oslash; signings per weekday occurrence in that hour; bottom row = &Oslash; signings per day.</p></div>';
   return s;
 }
 var dailyMonth=((settings.reportDate||'').slice(5,7)>='12')?'Dec':((settings.reportDate||'').slice(5,7)>='11')?'Nov':'Oct';
