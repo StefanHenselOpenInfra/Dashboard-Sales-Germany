@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
-<title>Open Infra Germany Dashboard 2026</title>
+<title>Open Infra Germany Dashboard 2026 / 2027</title>
 <!-- PWA -->
 <link rel="manifest" href="manifest.json"/>
 <link rel="icon" href="favicon-96.png"/>
@@ -21,7 +21,7 @@
   var card='background:#fff;border-radius:1.5rem;box-shadow:0 4px 24px rgba(0,0,0,.12);padding:48px 40px;text-align:center;min-width:320px;';
   var html='<div id="pw-overlay" style="'+bg+'"><div style="'+card+'">'
     +'<div style="font-size:2rem;font-weight:900;color:#4d3428;margin-bottom:8px;">Open Infra</div>'
-    +'<div style="font-size:1rem;color:#9c5f38;margin-bottom:32px;">Germany Sales Dashboard 2026</div>'
+    +'<div style="font-size:1rem;color:#9c5f38;margin-bottom:32px;">Germany Sales Dashboard 2026 / 2027</div>'
     +'<input id="pw-input" type="password" placeholder="Enter password" autofocus '
     +'style="width:100%;padding:12px 16px;border:2px solid #e7c9b0;border-radius:9999px;font-size:14px;outline:none;margin-bottom:12px;"/>'
     +'<div id="pw-error" style="color:#c0392b;font-size:12px;min-height:18px;margin-bottom:12px;"></div>'
@@ -548,6 +548,7 @@ function computeKpis(){
   }
 
   // ── Global mode ──────────────────────────────────────────────────────────
+  window.setHeroYear=function(y){window.heroYear=y;document.querySelectorAll('.hy').forEach(function(e){e.style.display=e.getAttribute('data-y')===y?'block':'none';});document.querySelectorAll('.hybtn').forEach(function(b){var on=b.getAttribute('data-y')===y;b.style.background=on?'#C86750':'transparent';b.style.borderColor=on?'#f2d1b3':'rgba(255,255,255,.3)';});};
   window.setHeroQ=function(q){window.heroQ=q;document.querySelectorAll('.hq').forEach(function(e){e.style.display=(q==='all'||e.getAttribute('data-q')===q)?'block':'none';});document.querySelectorAll('.hqbtn').forEach(function(b){var on=b.getAttribute('data-q')===q;b.style.background=on?'#C86750':'transparent';b.style.borderColor=on?'#f2d1b3':'rgba(255,255,255,.3)';});};
   function _kSrc(label,base,canc){var s=base[label];if(!s||!kpiNet[label])return s;var c=(canc&&canc[label])||{},o={};for(var k in s)o[k]=Math.max(0,(s[k]||0)-(c[k]||0));return o;}
   function _stR(label){var r=kpiRecentStats[label]||{};return r.total?(r.cancelled||0)/r.total:0;}
@@ -1364,7 +1365,7 @@ function render(){
   html+='<div id="sec-top" style="background:#363E36;color:#fff;padding:48px 0 40px;scroll-margin-top:70px;">';
   html+='<div class="container"><div class="hero-grid">';
   html+='<div>';
-  html+='<h1>Open Infra Germany Dashboard 2026</h1>';
+  html+='<h1>Open Infra Germany Dashboard 2026 / 2027</h1>';
   html+='<p style="margin-top:16px;color:#cbd5e1;max-width:540px;">Current sales, target achievement, forecast, and required working-day pace for Brandenburg, Hamburg, and Regensburg.</p>';
   html+='<div style="margin-top:24px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">';
   html+='<div style="position:relative;flex:0 1 360px;min-width:180px;" class="hero-search-wrap">';
@@ -1477,6 +1478,9 @@ function render(){
     html+=_qBlock('Q3 2026','Q3 Gross (Jul+Aug+Sep) / Actual',_apQ3,'',[_qTile(_apJul,'Jul'),_qTile(_apAug,'Aug'),_qTile(_apSep,'Sep'),_qTile(_apQ3,'Q3 Total',true)]);
     html+=_qBlock('Q4 2026 · laufend','Q4 Gross (Oct + Nov + Dec Fcst) / Actual',_apOct,_sideTxt('Q4 Fcst','~'+_apQ4F),[_qTile(_apOct+' <span style="font-weight:400;opacity:.6;">(Fcst '+_apOctF+')</span>','Oct (MTD)'),_qTile(_apNov,_isDecM?'Nov':'Nov Fcst'),_qTile(_apDec,_isDecM?'Dec (MTD)':'Dec Fcst'),_qTile(_apQ4F,'Q4 Fcst',true)]);
   } else {
+    window.heroYear=window.heroYear||'2026';
+    html+='<div class="no-print" style="display:flex;align-items:center;gap:6px;margin-bottom:18px;"><span style="font-size:12px;font-weight:800;color:rgba(255,255,255,.6);margin-right:4px;">Year:</span>'+['2026','2027'].map(function(y){var on=window.heroYear===y;return '<button class="hybtn" data-y="'+y+'" onclick="setHeroYear(\''+y+'\')" style="cursor:pointer;border:2px solid '+(on?'#f2d1b3':'rgba(255,255,255,.3)')+';background:'+(on?'#C86750':'transparent')+';color:#fff;border-radius:9999px;padding:4px 16px;font-size:13px;font-weight:900;">'+y+'</button>';}).join('')+'</div>';
+    html+='<div class="hy" data-y="2026" style="display:'+(window.heroYear==='2026'?'block':'none')+'">';
     html+='<div style="margin-bottom:20px;display:flex;align-items:center;gap:12px;">';
     html+='<div style="flex:1;height:2px;background:linear-gradient(to right,rgba(255,255,255,.05),rgba(255,255,255,.3),rgba(255,255,255,.05));"></div>';
     html+='<span style="font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.5);white-space:nowrap;">2026 Total</span>';
@@ -1601,6 +1605,25 @@ function render(){
     html+=_cell(_q4Left,'Days left',false)+'<div style="background:rgba(255,255,255,.1);border-radius:1rem;padding:10px;min-width:0;"><span style="font-size:1.3rem;font-weight:900;display:block;white-space:nowrap;color:'+(_q4Gap>0?'#fca5a5':'#86efac')+'">'+(_q4Gap>0?'+':'')+_q4Gap+'</span>Δ to Target</div>';
     html+='</div>';
     html+='<div style="margin-top:10px;font-size:12px;color:rgba(255,255,255,.55);">Oct '+(S.oct||0)+' · Base '+(kpiActuals["Base Sales / Up Sales"].october||0)+' · HP0 '+(kpiActuals["After Market / HP0 Sales"].october||0)+' · Build '+(kpiActuals["Build Sales"].october||0)+'</div>';
+    html+='</div>';
+    html+='</div>';
+    // ── 2027 ──
+    var _y27Tot=S.salesReportTotal2027||0,_y27Jan=S.jan27||0,_y27Feb=S.feb27||0,_y27Mar=S.mar27||0,_y27Q1=_y27Jan+_y27Feb+_y27Mar;
+    var _y27Tgt=settings.q1Target2027||null;
+    html+='<div class="hy" data-y="2027" style="display:'+(window.heroYear==='2027'?'block':'none')+'">';
+    html+=_lineQ4('2027 Total');
+    html+='<div style="background:rgba(255,255,255,.06);border:1px solid rgba(216,156,108,.3);border-radius:1rem;padding:12px;margin-bottom:16px;">';
+    html+='<div style="font-size:11px;font-weight:700;color:#f2d1b3;text-transform:uppercase;letter-spacing:.1em;">2027 Gross Sales Total</div>';
+    html+='<div style="font-size:2rem;font-weight:900;margin-top:4px;">'+_y27Tot+'</div>';
+    html+='<div style="font-size:11px;color:rgba(242,209,179,.7);">Sales since 01.01.2027</div></div>';
+    html+='<div style="height:8px;"></div>'+_lineQ4('Q1 2027 · laufend');
+    html+='<p style="font-size:13px;color:#cbd5e1;margin-top:0;">Q1 Gross (Jan+Feb+Mar) / Target</p>';
+    html+='<div style="display:flex;align-items:flex-end;gap:12px;margin-top:8px;"><span style="font-size:3.5rem;font-weight:900;line-height:1;">'+_y27Q1+'</span><span style="color:#94a3b8;padding-bottom:8px;">/ '+(_y27Tgt||'tbd')+'</span></div>';
+    var _y27Pct=_y27Tgt?Math.round(_y27Q1/_y27Tgt*100):0;
+    html+='<div style="margin-top:16px;"><div class="pb pb-bg-danger"><div class="pb pb-danger" style="width:'+Math.min(_y27Pct,100)+'%;height:100%;border-radius:9999px;"></div></div></div>';
+    var _t27=function(v,l,hl){return '<div style="background:'+(hl?'linear-gradient(135deg,#C86750,#C86750);border:2px solid #f2d1b3':'rgba(255,255,255,.1)')+';border-radius:1rem;padding:10px;min-width:0;"><span style="font-size:1.3rem;font-weight:900;display:block;white-space:nowrap;">'+v+'</span>'+l+'</div>';};
+    html+='<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-top:16px;font-size:12px;">'+_t27(_y27Jan,'Jan')+_t27(_y27Feb,'Feb')+_t27(_y27Mar,'Mar')+_t27(_y27Tgt?_y27Pct+'%':_y27Q1,_y27Tgt?'Achievement':'Q1 Total',true)+'</div>';
+    html+='<div style="margin-top:10px;font-size:12px;color:rgba(255,255,255,.55);">2027 figures fill in with the first sales reports of 2027'+(_y27Tgt?'':' · Q1 target not set yet')+'.</div>';
     html+='</div>';
   }
   html+='</div></div></div></div></div>';
@@ -3005,7 +3028,7 @@ async function exportAgencyPDF(){
       var _grpHp0=sortedRows.filter(function(r){return _isHp0r(r);});
       var _tblHead='<thead><tr style="background:#363E36;color:#fff;">'+['Project','Type','HP','HC','Uptake','Target','Δ Target','Missing','Aug','Sep','Oct','Nov','Dec'].map(function(h,i){return '<th style="padding:6px '+(i===0?'8':'4')+'px;text-align:'+(i===0?'left':'center')+';font-size:10px;font-weight:700;">'+h+'</th>';}).join('')+'</tr></thead>';
       var _secHtml=function(title,rs){return '<div style="font-size:12px;font-weight:800;color:#363E36;margin-bottom:6px;border-left:4px solid #C86750;padding-left:8px;">'+title+' ('+rs.length+')</div><table style="width:100%;border-collapse:collapse;font-size:11px;">'+_tblHead+'<tbody>'+_mkRows(rs)+'</tbody></table>';};
-      var _footHtml='<div style="margin-top:20px;border-top:1px solid #e2e8f0;padding-top:8px;font-size:10px;color:#94a3b8;display:flex;justify-content:space-between;"><span>Open Infra Germany · Sales Dashboard 2026</span><span>All values gross · Dec = month-to-date · Created on '+dateStr+'</span></div>';
+      var _footHtml='<div style="margin-top:20px;border-top:1px solid #e2e8f0;padding-top:8px;font-size:10px;color:#94a3b8;display:flex;justify-content:space-between;"><span>Open Infra Germany · Sales Dashboard 2026 / 2027</span><span>All values gross · Dec = month-to-date · Created on '+dateStr+'</span></div>';
       var _secHead=function(t){return '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:3px solid #363E36;padding-bottom:8px;"><div><div style="font-size:18px;font-weight:900;color:#363E36;">'+t+'</div><div style="font-size:13px;color:#9c5f38;font-weight:800;">'+agency+'</div></div><div style="font-size:11px;color:#64748b;">Germany Sales Dashboard · '+dateStr+'</div></div>';};
       var logoHtml=(agencyLogos&&agencyLogos[agency])?agencyLogos[agency].replace('<svg ','<svg style="height:44px;width:auto;display:block;margin-bottom:8px;" '):'';
       var _oiLogoHtml='<div style="display:inline-flex;align-items:center;gap:8px;justify-content:flex-end;">'
