@@ -424,6 +424,7 @@ var sales2027={'Brandenburg':[0,0,0,0],'Bayern':[0,0,0,0],'Niedersachsen':[0,0,0
 var hp02027={'Brandenburg':[0,0,0,0],'Bayern':[0,0,0,0],'Niedersachsen':[0,0,0,0]}; /* HP0 brutto, ohne Ziel, separat */
 var build2027={'Brandenburg':[0,0,0,0],'Bayern':[0,0,0,0],'Niedersachsen':[0,0,0,0]}; /* Build brutto, ohne Ziel, separat */
 function setKpiYear(y){kpiYear=y;render();}
+var projectJan27Delta={}; /* Projekt-Sales Januar 2027 (brutto, Erstelldatum) */
 function _o27carryTxt(n,m){return n+' open VZF carried over from 2026 into '+m+' 2027 (current status, list 4107)';}
 var dailyData2027={}; /* {Jan:{_total:[31],Agentur:[31]},...} brutto nach Erstelldatum 2027 */
 var AG27_EXCL=['Filiago','Rating Peak GmbH']; /* 2027 nicht mehr aktiv */
@@ -1081,6 +1082,7 @@ function render(){
     else if(projSortKey==='October'){av=projectOctDelta[a[0]]||0;bv=projectOctDelta[b[0]]||0;}
     else if(projSortKey==='November'){av=projectNovDelta[a[0]]||0;bv=projectNovDelta[b[0]]||0;}
     else if(projSortKey==='December'){av=projectDecDelta[a[0]]||0;bv=projectDecDelta[b[0]]||0;}
+    else if(projSortKey==='Jan27'){av=projectJan27Delta[a[0]]||0;bv=projectJan27Delta[b[0]]||0;}
     else{var pIdx2={Project:0,Type:1,'Sales Agency':2,March:3,April:4,May:5,June:6,July:9}[projSortKey];av=pIdx2!==undefined?a[pIdx2]:(a[6]||0);bv=pIdx2!==undefined?b[pIdx2]:(b[6]||0);}}
     var r=typeof av==='number'?av-bv:String(av).localeCompare(String(bv));
     return projSortDir==='asc'?r:-r;
@@ -2167,8 +2169,8 @@ function render(){
   html+=_pmf('act','Activity',['All','Inaktiv 2 Mon.','Noch kein Sales'],activityFilter);
   html+='<div><label style="'+_filterLbl+'">Sort by</label><div style="display:flex;gap:8px;">';
   html+='<select onchange="projSortKey=this.value;render();" style="flex:1;">';
-  var _monthNumLbl={Deadline:'Deadline Sales',Build:'Build 27',March:'03',April:'04',May:'05',June:'06',July:'07',August:'08',September:'09',October:'10',November:'11',December:'12'};
-  ['Project','HP','HC','Uptake','Target','Delta Target','Type','Sales Agency','Deadline','Build','March','April','May','June','July','August','September','October','November','December'].forEach(function(k){html+='<option value="'+k+'"'+(projSortKey===k?' selected':'')+'>'+(_monthNumLbl[k]||k)+'</option>';});
+  var _monthNumLbl={Deadline:'Deadline Sales',Build:'Build 27',March:'03',April:'04',May:'05',June:'06',July:'07',August:'08',September:'09',October:'10',November:'11',December:'12',Jan27:'01/27'};
+  ['Project','HP','HC','Uptake','Target','Delta Target','Type','Sales Agency','Deadline','Build','March','April','May','June','July','August','September','October','November','December','Jan27'].forEach(function(k){html+='<option value="'+k+'"'+(projSortKey===k?' selected':'')+'>'+(_monthNumLbl[k]||k)+'</option>';});
   html+='</select>';
   html+='<button class="btn btn-dark" onclick="projSortDir=projSortDir===\'asc\'?\'desc\':\'asc\';render();">'+(projSortDir==='asc'?'↑':'↓')+'</button>';
   html+='</div></div></div>';
@@ -2195,8 +2197,13 @@ function render(){
   var _pNovSum=projs.reduce(function(s,r){return s+(projectNovDelta[r[0]]||0);},0);
   var _pDecSum=projs.reduce(function(s,r){return s+(projectDecDelta[r[0]]||0);},0);
   var _pTotal=_pFiltered?projs.reduce(function(s,r){return s+(r[3]||0)+(r[4]||0)+(r[5]||0)+(r[6]||0)+(r[9]||0);},0)+_pAugSum+_pSepSum+_pOctSum+_pNovSum+_pDecSum:S.salesReportTotal2026;
-  html+='<div class="proj-kpi-strip" style="display:grid;grid-template-columns:repeat(9,1fr);gap:10px;margin-bottom:16px;">';
-  [['Sales Total 2026',_pTotal],['June',_pJun],['July',_pJul],['August',_pAugSum],['September',_pSepSum],['October',_pOctSum],['November',_pNovSum],['December',_pDecSum],['Projects',projs.length]].forEach(function(item){
+  var _MS=['March','April','May','June','July','August','September','October','November','December','Jan27'];
+  var _rdS=settings.reportDate||'',_curMI=_rdS.slice(0,4)>='2027'?10:Math.max(0,parseInt(_rdS.slice(5,7)||'12',10)-3);
+  var _keepM=monthViewMode==='last2'?2:(monthViewMode==='last4'?4:99);
+  var _hid={};_MS.forEach(function(m,i){_hid[m]=(i>_curMI)||(_curMI-i>=_keepM);});
+  var _hideEarlyM=_hid.March&&_hid.April&&_hid.May;
+  html+='<div class="proj-kpi-strip" style="display:grid;grid-template-columns:repeat('+(2+['June','July','August','September','October','November','December','Jan27'].filter(function(m){return !_hid[m];}).length)+',1fr);gap:10px;margin-bottom:16px;">';
+  [['Sales Total 2026',_pTotal],['June',_pJun],['July',_pJul],['August',_pAugSum],['September',_pSepSum],['October',_pOctSum],['November',_pNovSum],['December',_pDecSum],['January 2027',projs.reduce(function(s,r){return s+(projectJan27Delta[r[0]]||0);},0)],['Projects',projs.length]].filter(function(it){var k={'June':'June','July':'July','August':'August','September':'September','October':'October','November':'November','December':'December','January 2027':'Jan27'}[it[0]];return !k||!_hid[k];}).forEach(function(item){
     html+='<div style="background:#fff;border-radius:1rem;padding:12px;border:1px solid #E4A489;min-width:0;">';
     html+='<div style="font-size:11px;font-weight:700;color:#C86750;text-transform:uppercase;">'+item[0]+'</div>';
     html+='<div style="font-size:1.8rem;font-weight:900;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+item[1]+'</div></div>';
@@ -2205,14 +2212,11 @@ function render(){
 
   html+='<div style="overflow-y:auto;max-height:1100px;border-radius:1rem;border:1px solid #e5e7eb;background:#fff;">';
   html+='<table style="table-layout:fixed;min-width:1000px;width:100%;">';
-  var _hideEarlyM=monthViewMode==='last4'||monthViewMode==='last2';var _hideMid=monthViewMode==='last2';
-  var _nM=((settings.reportDate||'').slice(5,7)>='11');
-  var _nD=((settings.reportDate||'').slice(5,7)>='12');var _hid={June:(_nM&&monthViewMode!=='all')||_hideMid,July:(_nM&&monthViewMode!=='all')||_hideMid,August:_hideMid||(_nM&&monthViewMode==='last2')||(_nD&&monthViewMode!=='all'),September:(_nM&&monthViewMode==='last2')||(_nD&&monthViewMode==='last2'),October:_nD&&monthViewMode==='last2'};
-  var _cw=[9,8,5,5,6,5,6,5,8,8,5,5];if(!_hideEarlyM)_cw.push(5,5,5);['June','July','August','September'].forEach(function(m){if(!_hid[m])_cw.push(5);});if(!_hid.October)_cw.push(5);_cw.push(5,5);
+  var _cw=[9,8,5,5,6,5,6,5,8,8,5,5];_MS.forEach(function(m){if(!_hid[m])_cw.push(5);});
   var _cwSum=_cw.reduce(function(a,b){return a+b;},0);
   html+='<colgroup>'+_cw.map(function(w){return '<col style="width:'+(w*100/_cwSum).toFixed(2)+'%">';}).join('')+'</colgroup>';
   html+='<thead style="background:#FBF5ED;position:sticky;top:0;"><tr>';
-  var _projColsF=[['Project','left'],['Status','left'],['HP','center'],['HC','center'],['Uptake','center'],['Target','center'],['Delta Target','center'],['Delta Sales','center'],['Type','left'],['Sales Agency','left'],['Deadline','center'],['Build','center'],['March','center'],['April','center'],['May','center'],['June','center'],['July','center'],['August','center'],['September','center'],['October','center'],['November','center'],['December','center']].filter(function(col){return(!_hideEarlyM||['March','April','May'].indexOf(col[0])<0)&&!_hid[col[0]];});var _projNCols=_projColsF.length;_projColsF.forEach(function(col){
+  var _projColsF=[['Project','left'],['Status','left'],['HP','center'],['HC','center'],['Uptake','center'],['Target','center'],['Delta Target','center'],['Delta Sales','center'],['Type','left'],['Sales Agency','left'],['Deadline','center'],['Build','center'],['March','center'],['April','center'],['May','center'],['June','center'],['July','center'],['August','center'],['September','center'],['October','center'],['November','center'],['December','center'],['Jan27','center']].filter(function(col){return(!_hideEarlyM||['March','April','May'].indexOf(col[0])<0)&&!_hid[col[0]];});var _projNCols=_projColsF.length;_projColsF.forEach(function(col){
     var isDelta=col[0]==='Delta Target'||col[0]==='Delta Sales';
     var _colLbl=_monthNumLbl[col[0]]||col[0];
     html+='<th style="cursor:pointer;text-align:'+col[1]+';'+(isDelta?'background:rgba(200,103,80,0.13);border-left:4px solid #A8432E;border-right:4px solid #A8432E;':'')+'"'+(' onclick="projSortKey=\''+col[0]+'\';projSortDir=(projSortKey===\''+col[0]+'\'&&projSortDir===\'desc\')?\'asc\':\'desc\';render();"')+' title="'+(col[0]==='Deadline'?'Deadline Sales = 6 Wochen vor Build-KW (Build 27)':col[0]==='Build'?'Build start (calendar week) from Pipeline Open Infra 2027 PA':'')+'">'+_colLbl+' '+(projSortKey===col[0]?(projSortDir==='asc'?'↑':'↓'):'')+'</th>';
@@ -2290,8 +2294,9 @@ function render(){
     if(!_hid.August){var augVal=projectAugDelta[r[0]]||0; html+='<td style="padding:3px 8px;text-align:center;font-size:12px;color:#000;">'+augVal+'</td>';}
     if(!_hid.September){var sepVal=projectSepDelta[r[0]]||0; html+='<td style="padding:3px 8px;text-align:center;font-size:12px;color:#000;">'+sepVal+'</td>';}
     if(!_hid.October){var octVal=projectOctDelta[r[0]]||0; html+='<td style="padding:3px 8px;text-align:center;font-size:12px;color:#000;">'+octVal+'</td>';}
-    var novVal=projectNovDelta[r[0]]||0; html+='<td style="padding:3px 8px;text-align:center;font-size:12px;color:#000;">'+novVal+'</td>';
-    var decVal=projectDecDelta[r[0]]||0; html+='<td style="padding:3px 8px;text-align:center;font-size:12px;color:#000;">'+decVal+'</td>';
+    var novVal=projectNovDelta[r[0]]||0; if(!_hid.November)html+='<td style="padding:3px 8px;text-align:center;font-size:12px;color:#000;">'+novVal+'</td>';
+    var decVal=projectDecDelta[r[0]]||0; if(!_hid.December)html+='<td style="padding:3px 8px;text-align:center;font-size:12px;color:#000;">'+decVal+'</td>';
+    var j27Val=projectJan27Delta[r[0]]||0; if(!_hid.Jan27)html+='<td style="padding:3px 8px;text-align:center;font-size:12px;color:#7c3aed;font-weight:700;background:#f5f3ff;">'+j27Val+'</td>';
     html+='</tr>';
   });
   // Totals row
@@ -2330,9 +2335,11 @@ function render(){
   var sumOct=projs.reduce(function(s,r){return s+(projectOctDelta[r[0]]||0);},0);
   if(!_hid.October)html+='<td style="padding:8px;text-align:center;font-weight:900;color:#ea580c;font-size:1.1em;">'+sumOct+'</td>';
   var sumNov=projs.reduce(function(s,r){return s+(projectNovDelta[r[0]]||0);},0);
-  html+='<td style="padding:8px;text-align:center;font-weight:900;color:#0d9488;font-size:1.1em;">'+sumNov+'</td>';
+  if(!_hid.November)html+='<td style="padding:8px;text-align:center;font-weight:900;color:#0d9488;font-size:1.1em;">'+sumNov+'</td>';
   var sumDec=projs.reduce(function(s,r){return s+(projectDecDelta[r[0]]||0);},0);
-  html+='<td style="padding:8px;text-align:center;font-weight:900;color:#0e7490;font-size:1.1em;">'+sumDec+'</td>';
+  if(!_hid.December)html+='<td style="padding:8px;text-align:center;font-weight:900;color:#0e7490;font-size:1.1em;">'+sumDec+'</td>';
+  var sumJ27=projs.reduce(function(s,r){return s+(projectJan27Delta[r[0]]||0);},0);
+  if(!_hid.Jan27)html+='<td style="padding:8px;text-align:center;font-weight:900;color:#7c3aed;font-size:1.1em;background:#f5f3ff;">'+sumJ27+'</td>';
   html+='</tr>';
   function _d2dDiv(r){return /base/i.test(r[1]||'')?300:500;}
   var _openAddr=projs.reduce(function(s,r){var hc=(r[1]==='HP0'?(r[8]||0):((r[8]||0)+(r[3]||0)+(r[4]||0)+(r[5]||0)+(r[6]||0)+(r[9]||0)));return s+Math.max(0,(r[7]||0)-hc);},0);
