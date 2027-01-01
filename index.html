@@ -1410,6 +1410,7 @@ function render(){
   html+='<div>';
   html+='<h1>OI Germany Dashboard 2026 / 2027</h1>';
   html+='<p style="margin-top:16px;color:#cbd5e1;max-width:540px;">Current sales, target achievement, forecast, and required working-day pace for Brandenburg, Hamburg, and Regensburg.</p>';
+  var _lkSave=html;html='';
   html+='<div style="margin-top:24px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">';
   html+='<div style="position:relative;flex:0 1 360px;min-width:180px;" class="hero-search-wrap">';
   html+='<input id="hero-search" type="text" placeholder="🔍  Search project..." value="'+esc(window._heroQ||'')+'" oninput="heroSearch(this.value)" onfocus="heroSearch(this.value)" onclick="heroSearch(this.value)" style="width:100%;padding:12px 16px;border-radius:1rem;border:none;font-size:14px;font-weight:600;outline:none;background:rgba(255,255,255,0.15);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,0.2);box-sizing:border-box;" />';
@@ -1429,12 +1430,13 @@ function render(){
   html+='<a href="https://svenskinfra.sharepoint.com/:x:/r/sites/Gemensam/Delade%20dokument/Germany/Management/KPI/3%20year%20plan%202027-2030/3%20year%20plan%20NS%20PA1%2018.10.2026%20V4%20Gap%20-%20BOB%20HP%20v3.xlsx?d=w189234f48bf84ff0b9f18bec19a9a259&amp;csf=1&amp;web=1&amp;e=kmCbol" target="_blank" rel="noopener" style="white-space:nowrap;display:inline-flex;align-items:center;gap:6px;padding:12px 15px;background:#1d4ed8;color:#fff;font-size:14px;font-weight:800;border-radius:1rem;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.2);line-height:1;" onmouseover="this.style.opacity=\'0.8\'" onmouseout="this.style.opacity=\'1\'">🎯 2027 Target</a>';
   html+='<a href="https://svenskinfra.sharepoint.com/:x:/r/sites/Gemensam/Delade%20dokument/Germany/Management/KPI/3%20year%20plan%202027-2030/3%20year%20plan%20NS%20PA1%2018.10.2026%20V4%20Gap%20-%20BOB%20HP%20v3.xlsx?d=w189234f48bf84ff0b9f18bec19a9a259&amp;csf=1&amp;web=1&amp;e=kmCbol" target="_blank" rel="noopener" style="white-space:nowrap;display:inline-flex;align-items:center;gap:6px;padding:12px 15px;background:#1d4ed8;color:#fff;font-size:14px;font-weight:800;border-radius:1rem;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.2);line-height:1;" onmouseover="this.style.opacity=\'0.8\'" onmouseout="this.style.opacity=\'1\'">📅 2027 Sales Plan</a>';
   html+='</div>';
+  window._linksHtml=html;html=_lkSave;
   // ── Agency filter pills ──
   var _heroActive=selectedAgencies&&selectedAgencies.length===1?selectedAgencies[0]:null;
   var _phSave=html;html='';
   var _pb=function(on,dis){return 'font-size:12px;padding:5px 15px;border-radius:9999px;border:2px solid '+(on?'#f2d1b3':'rgba(255,255,255,.2)')+';cursor:'+(dis?'not-allowed':'pointer')+';font-weight:800;background:'+(on?'#C86750':'rgba(255,255,255,.07)')+';color:'+(on?'#fff':'rgba(255,255,255,.75)')+';'+(dis?'opacity:.35;':'');};
   var _pl=function(t){return '<span style="width:78px;flex:0 0 78px;font-size:11px;color:rgba(255,255,255,.55);font-weight:800;letter-spacing:.08em;text-transform:uppercase;">'+t+'</span>';};
-  html+='<div class="no-print ctl-panel" style="margin-top:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.1);border-radius:1.5rem;padding:18px 20px;display:flex;flex-direction:column;gap:10px;">';
+  html+='<div class="no-print ctl-panel" style="display:flex;flex-direction:column;gap:10px;">';
   html+='<div style="font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#f2d1b3;">Selection</div>';
   html+='<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">'+_pl('Year')+['2026','2027'].map(function(y){return '<button onclick="setKpiYear(\''+y+'\')" style="'+_pb(kpiYear===y)+'">'+y+'</button>';}).join('')+'</div>';
   html+='<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">'+_pl('Quarter');
@@ -1678,7 +1680,12 @@ function render(){
     html+='<div style="margin-top:10px;font-size:12px;color:rgba(255,255,255,.55);">2027 figures fill in with the first sales reports of 2027'+(_y27Tgt?'':' · Q1 target not set yet')+'.</div>';
     html+='</div>';
   }
-  html+='</div>'+(window._ctlHtml||'')+'</div></div></div></div></div>';
+  html+='</div></div></div>';
+  html+='<div class="no-print ctl-full" style="margin-top:28px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:1.5rem;padding:20px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:20px 36px;align-items:start;">';
+  html+='<div><div style="font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#f2d1b3;">Quick Links</div>'+(window._linksHtml||'').replace('margin-top:24px;','margin-top:10px;')+'</div>';
+  html+=(window._ctlHtml||'');
+  html+='</div>';
+  html+='</div></div>';
 
   // ── KPI CARDS ──
   var _kpiAgency=selectedAgencies&&selectedAgencies.length===1?selectedAgencies[0]:null;
