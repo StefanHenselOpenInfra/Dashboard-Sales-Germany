@@ -419,7 +419,7 @@ function toggleKpiQ(q){kpiQSel[q]=!kpiQSel[q];if(!kpiQSel[2]&&!kpiQSel[3]&&!kpiQ
 if(!kpiQSel[2]&&!kpiQSel[3]&&!kpiQSel[4])kpiQSel={2:false,3:false,4:true};if(kpiQSel[2]&&kpiQSel[3]&&kpiQSel[4]&&(settings.reportDate||'').slice(0,4)==='2027')kpiQSel={2:false,3:false,4:true};
 var kpiYear=((settings.reportDate||'').slice(0,4)>='2027')?'2027':'2026';
 var kpiQ27=(function(){var o={1:false,2:false,3:false,4:false},r=settings.reportDate||'';var q=r.slice(0,4)==='2027'?Math.floor((parseInt(r.slice(5,7),10)-1)/3)+1:1;o[q]=true;return o;})();
-var Q27T={'Brandenburg':[1257,1621,1166,1356],'Bayern':[549,687,526,638],'Niedersachsen':[418,537,398,447]}; /* Quartalsziele Sales-Plan 2027 (nur Base; HP0/Build ohne Ziel, zählen brutto mit) */
+var Q27T={'Brandenburg':[1257,1621,1356,1166],'Bayern':[549,687,638,526],'Niedersachsen':[418,537,447,398]}; /* Quartalsziele Sales-Plan 2027 (nur Base; HP0/Build ohne Ziel, zählen brutto mit) */
 var Y27T={'Brandenburg':5400,'Bayern':2400,'Niedersachsen':1800};
 var sales2027={'Brandenburg':[0,0,0,0],'Bayern':[0,0,0,0],'Niedersachsen':[0,0,0,0]}; /* nur Base Sales brutto je Bundesland & Quartal (gegen Ziel) */
 var hp02027={'Brandenburg':[0,0,0,0],'Bayern':[0,0,0,0],'Niedersachsen':[0,0,0,0]}; /* HP0 brutto, ohne Ziel, separat */
@@ -945,7 +945,7 @@ function render(){
   var cSepFcst=cSepAct>0?Math.round((cSepAct/Math.max(1,sepWDdone))*sepWDtotal):Math.round(cAugAct/21*sepWDtotal);
   // H2 daily pace needed = remaining H2 need / remaining working days (Sep22+Okt23+Nov21+Dez23=89)
   var q3DailyNeeded=q4DailyNeeded; // alias — same line used for both charts
-  var salesPlan2027={"values": [500, 897, 827, 941, 918, 986, 590, 637, 863, 764, 894, 783], "byRegion": {"Brandenburg": [295, 496, 466, 528, 537, 556, 256, 397, 513, 405, 513, 438], "Niedersachsen": [87, 177, 154, 175, 178, 184, 105, 122, 171, 130, 171, 146], "Bayern": [118, 224, 207, 238, 203, 246, 229, 118, 179, 229, 210, 199]}, "note": "Ziel 9.600; Schulferien 2027 BB/NI/BY halbe Leistung; Januar max. 500, Gap auf Feb-Jun"}; /* Plan 2027: Ziel 9.600 (BB 5.400, NI 1.800, BY 2.400), Schulferien 2027 mit halber Leistung, Jan max. 500, Gap auf Feb-Jun */
+  var salesPlan2027={"values": [500, 897, 827, 941, 918, 986, 764, 894, 783, 590, 637, 863], "byRegion": {"Brandenburg": [295, 496, 466, 528, 537, 556, 405, 513, 438, 256, 397, 513], "Niedersachsen": [87, 177, 154, 175, 178, 184, 130, 171, 146, 105, 122, 171], "Bayern": [118, 224, 207, 238, 203, 246, 229, 210, 199, 229, 118, 179]}, "note": "Ziel 9.600; Schulferien 2027 BB/NI/BY halbe Leistung; Januar max. 500, Gap auf Feb-Jun; Q3/Q4 getauscht (01.01.2027)"}; /* Plan 2027: Ziel 9.600 (BB 5.400, NI 1.800, BY 2.400), Schulferien 2027 mit halber Leistung, Jan max. 500, Gap auf Feb-Jun */
   var salesData=_fp?[
     {month:'Jan',value:cJan,growth:null},
     {month:'Feb',value:cFeb,growth:growthLabel(cFeb,cJan)},
@@ -1783,7 +1783,7 @@ function render(){
   // ── TARGET OVERVIEW 2027 ── (ausgeblendet bei Jahr 2026)
   if(kpiYear==='2027')(function(){
     var R=[['Brandenburg',5400],['Niedersachsen',1800],['Bayern',2400]];
-    var Q27={'Brandenburg':[1257,1621,1166,1356],'Niedersachsen':[418,537,398,447],'Bayern':[549,687,526,638]}; /* Quartalsziele aus Sales-Plan 2027 (salesPlan2027): Schulferien halbe Leistung, Jan max. 500 */
+    var Q27={'Brandenburg':[1257,1621,1356,1166],'Niedersachsen':[418,537,447,398],'Bayern':[549,687,638,526]}; /* Quartalsziele aus Sales-Plan 2027 (salesPlan2027): Schulferien halbe Leistung, Jan max. 500 */
     var rows=R.map(function(r){return {n:r[0],t:Q27[r[0]],a:(typeof sales2027!=='undefined'&&sales2027[r[0]])||[0,0,0,0]};});
     var tt=R.reduce(function(s,r){return s+r[1];},0);
     var QT=[0,1,2,3].map(function(i){return R.reduce(function(s,r){return s+Q27[r[0]][i];},0);});
