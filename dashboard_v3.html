@@ -945,7 +945,7 @@ function render(){
   var cSepFcst=cSepAct>0?Math.round((cSepAct/Math.max(1,sepWDdone))*sepWDtotal):Math.round(cAugAct/21*sepWDtotal);
   // H2 daily pace needed = remaining H2 need / remaining working days (Sep22+Okt23+Nov21+Dez23=89)
   var q3DailyNeeded=q4DailyNeeded; // alias — same line used for both charts
-  var salesPlan2027={"values": [500, 897, 827, 941, 918, 986, 764, 894, 783, 590, 637, 863], "byRegion": {"Brandenburg": [295, 496, 466, 528, 537, 556, 405, 513, 438, 256, 397, 513], "Niedersachsen": [87, 177, 154, 175, 178, 184, 130, 171, 146, 105, 122, 171], "Bayern": [118, 224, 207, 238, 203, 246, 229, 210, 199, 229, 118, 179]}, "note": "Ziel 9.600; Schulferien 2027 BB/NI/BY halbe Leistung; Januar max. 500, Gap auf Feb-Jun; Q3/Q4 getauscht (01.01.2027)"}; /* Plan 2027: Ziel 9.600 (BB 5.400, NI 1.800, BY 2.400), Schulferien 2027 mit halber Leistung, Jan max. 500, Gap auf Feb-Jun */
+  var salesPlan2027={"values": [500, 897, 827, 941, 918, 986, 690, 751, 1000, 790, 860, 440], "byRegion": {"Brandenburg": [295, 496, 466, 528, 537, 556, 384, 417, 555, 441, 480, 245], "Niedersachsen": [87, 177, 154, 175, 178, 184, 126, 138, 183, 150, 164, 84], "Bayern": [118, 224, 207, 238, 203, 246, 180, 196, 262, 199, 216, 111]}, "note": "Ziel 9.600; Schulferien 2027 BB/NI/BY halbe Leistung; Januar max. 500; Q3/Q4 getauscht; Verlauf wie 2026: Hoch Sep–Nov, Dez abgeflacht"}; /* Plan 2027: Ziel 9.600 (BB 5.400, NI 1.800, BY 2.400), Schulferien 2027 mit halber Leistung, Jan max. 500, Gap auf Feb-Jun */
   var salesData=_fp?[
     {month:'Jan',value:cJan,growth:null},
     {month:'Feb',value:cFeb,growth:growthLabel(cFeb,cJan)},
