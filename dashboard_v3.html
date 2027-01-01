@@ -410,7 +410,7 @@ function oneflowHeatHtml(){
   s+='<p style="font-size:11px;color:#94a3b8;margin-top:8px;">Source: OneFlow (sign time per signed contract), from 06.11.2026. Values = &Oslash; signings per weekday occurrence in that hour; bottom row = &Oslash; signings per day.</p></div>';
   return s;
 }
-var dailyMonth=((settings.reportDate||'').slice(5,7)>='12')?'Dec':((settings.reportDate||'').slice(5,7)>='11')?'Nov':'Oct';
+var dailyMonth=(function(){var r=settings.reportDate||'',M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];if(r.slice(0,4)==='2027'){var d=new Date(r+'T12:00:00');d.setDate(d.getDate()-1);return d.getFullYear()===2026?'Dec':M[d.getMonth()]+'27';}return r.slice(5,7)>='12'?'Dec':(r.slice(5,7)>='11'?'Nov':'Oct');})();
 var selectedAgencies=null; // null = alle
 var kpiQSel=(function(){var q=Math.floor(new Date((settings.reportDate||new Date().toISOString().slice(0,10))+'T12:00:00').getMonth()/3)+1;return (q>=2&&q<=4)?(function(o){o[q]=true;return o;})({2:false,3:false,4:false}):{2:true,3:true,4:true};})();
 function toggleKpiNet(t){kpiNet[t]=!kpiNet[t];render();}
@@ -422,6 +422,7 @@ var Q27T={'Brandenburg':[1257,1621,1166,1356],'Bayern':[549,687,526,638],'Nieder
 var Y27T={'Brandenburg':5400,'Bayern':2400,'Niedersachsen':1800};
 var sales2027={'Brandenburg':[0,0,0,0],'Bayern':[0,0,0,0],'Niedersachsen':[0,0,0,0]}; /* brutto alle Typen (Base+HP0+Build) je Bundesland & Quartal */
 function setKpiYear(y){kpiYear=y;render();}
+var dailyData2027={}; /* {Jan:{_total:[31],Agentur:[31]},...} brutto nach Erstelldatum 2027 */
 var agency2027Monthly={}; /* {Agentur:[Jan..Dez]} brutto 2027 */
 function agency27Html(vp){
   var M=['Jan','Feb','March','April','May','June','July','August','September','Oktober','November','Dezember'];
@@ -1412,10 +1413,12 @@ function render(){
   html+='<p style="margin-top:16px;color:#cbd5e1;max-width:540px;">Current sales, target achievement, forecast, and required working-day pace for Brandenburg, Hamburg, and Regensburg.</p>';
   var _lkSave=html;html='';
   html+='<div style="margin-top:24px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">';
-  html+='<div style="position:relative;flex:0 1 360px;min-width:180px;" class="hero-search-wrap">';
+  var _lk1=html;html='';
+  html+='<div style="position:relative;flex:1 1 auto;width:100%;min-width:180px;" class="hero-search-wrap">';
   html+='<input id="hero-search" type="text" placeholder="🔍  Search project..." value="'+esc(window._heroQ||'')+'" oninput="heroSearch(this.value)" onfocus="heroSearch(this.value)" onclick="heroSearch(this.value)" style="width:100%;padding:12px 16px;border-radius:1rem;border:none;font-size:14px;font-weight:600;outline:none;background:rgba(255,255,255,0.15);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,0.2);box-sizing:border-box;" />';
   html+='<div id="hero-results" style="position:absolute;top:100%;left:0;right:0;background:#fff;border-radius:1rem;box-shadow:0 8px 24px rgba(0,0,0,0.15);max-height:560px;overflow-y:auto;z-index:200;margin-top:4px;display:none;"></div>';
   html+='</div>';
+  window._searchHtml=html;html=_lk1;
   var _pdfBtnLabel=selectedAgencies&&selectedAgencies.length===1?'📄 PDF Report':'📄 PDF Reports (all)';
   html+='<button id="pdf-report-btn" onclick="exportAgencyPDF()" title="'+(selectedAgencies&&selectedAgencies.length===1?'PDF for this agency':'Export all agencies as PDF — 1 ZIP')+'" style="white-space:nowrap;display:inline-flex;align-items:center;gap:6px;padding:12px 15px;background:#363E36;color:#f2d1b3;font-size:14px;font-weight:800;border-radius:1rem;border:1px solid rgba(242,209,179,.3);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.2);line-height:1;" onmouseover="this.style.opacity=\'0.8\'" onmouseout="this.style.opacity=\'1\'">'+_pdfBtnLabel+'</button>';
   html+='<a href="https://svenskinfra.sharepoint.com/:x:/r/sites/Gemensam/Delade%20dokument/Germany/Sales/2026/Pipeline%20Open%20Infra%202026%20A%20build%20sales%20Kopie.xlsx?d=wd98718f66b2f43ea8d0a7100d020a03c&csf=1&web=1&e=OOIeSC" target="_blank" style="white-space:nowrap;display:inline-flex;align-items:center;gap:6px;padding:12px 15px;background:#f2a65a;color:#fff;font-size:14px;font-weight:800;border-radius:1rem;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.2);line-height:1;" onmouseover="this.style.opacity=\'0.8\'" onmouseout="this.style.opacity=\'1\'">📊 Build timeline 2026</a>';
@@ -1438,7 +1441,6 @@ function render(){
   var _pl=function(t){return '<span style="width:78px;flex:0 0 78px;font-size:11px;color:rgba(255,255,255,.55);font-weight:800;letter-spacing:.08em;text-transform:uppercase;">'+t+'</span>';};
   html+='<div class="no-print ctl-panel" style="display:flex;flex-direction:column;gap:10px;">';
   html+='<div style="font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#f2d1b3;">Selection</div>';
-  html+='<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">'+_pl('Year')+['2026','2027'].map(function(y){return '<button onclick="setKpiYear(\''+y+'\')" style="'+_pb(kpiYear===y)+'">'+y+'</button>';}).join('')+'</div>';
   html+='<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">'+_pl('Quarter');
   if(kpiYear==='2027'){html+=[1,2,3,4].map(function(q){return '<button onclick="toggleKpiQ27('+q+')" style="'+_pb(kpiQ27[q])+'">Q'+q+'</button>';}).join('');}
   else{html+='<button disabled title="no Q1 tracking in 2026" style="'+_pb(false,true)+'">Q1</button>'+[2,3,4].map(function(q){return '<button onclick="toggleKpiQ('+q+')" style="'+_pb(kpiQSel[q])+'">Q'+q+'</button>';}).join('')+(function(){var all=kpiQSel[2]&&kpiQSel[3]&&kpiQSel[4];return '<button onclick="kpiQSel={2:true,3:true,4:true};render();" style="'+_pb(all)+'">All</button>';})();}
@@ -1681,9 +1683,18 @@ function render(){
     html+='</div>';
   }
   html+='</div></div></div>';
-  html+='<div class="no-print ctl-full" style="margin-top:28px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:1.5rem;padding:20px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:20px 36px;align-items:start;">';
-  html+='<div><div style="font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#f2d1b3;">Quick Links</div>'+(window._linksHtml||'').replace('margin-top:24px;','margin-top:10px;')+'</div>';
-  html+=(window._ctlHtml||'');
+  var _yb=function(y){var on=kpiYear===y;return '<button onclick="setKpiYear(\''+y+'\')" style="cursor:pointer;min-width:130px;padding:12px 30px;border-radius:1rem;font-size:24px;font-weight:900;letter-spacing:.02em;border:2px solid '+(on?'#f2d1b3':'rgba(255,255,255,.18)')+';background:'+(on?'linear-gradient(135deg,#C86750,#a94f3a)':'rgba(255,255,255,.06)')+';color:'+(on?'#fff':'rgba(255,255,255,.6)')+';box-shadow:'+(on?'0 6px 18px rgba(200,103,80,.35)':'none')+';transition:all .15s;">'+y+'</button>';};
+  var _sec=function(t){return '<div style="font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#f2d1b3;margin-bottom:10px;">'+t+'</div>';};
+  html+='<div class="no-print ctl-full" style="margin-top:28px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:1.5rem;padding:22px 24px;">';
+  html+='<div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;">';
+  html+='<div style="flex:1 1 420px;display:flex;">'+(window._searchHtml||'').replace('padding:12px 16px;border-radius:1rem;border:none;font-size:14px;','padding:16px 20px;border-radius:1rem;border:none;font-size:16px;')+'</div>';
+  html+='<div style="display:flex;gap:10px;align-items:center;"><span style="font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-right:6px;">Year</span>'+_yb('2026')+_yb('2027')+'</div>';
+  html+='</div>';
+  html+='<div style="height:1px;background:rgba(255,255,255,.12);margin:20px 0 18px;"></div>';
+  html+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:20px 40px;align-items:start;">';
+  html+='<div>'+_sec('Quick Links')+(window._linksHtml||'').replace('margin-top:24px;','margin-top:0;')+'</div>';
+  html+='<div>'+(window._ctlHtml||'').replace('>Selection</div>','>Filter</div>')+'</div>';
+  html+='</div>';
   html+='</div>';
   html+='</div></div>';
 
@@ -1999,11 +2010,13 @@ function render(){
     var _dailySrc=[janDailyData,febDailyData,marDailyData,aprDailyData,mayDailyData,junDailyData,julyDailyData,augDailyData,sepDailyData,octDailyData,novDailyData,(typeof decDailyData!=='undefined'?decDailyData:{_total:[]})];
     var _visP=partners.filter(function(p){return selectedAgencies===null||selectedAgencies.indexOf(p.name)>=0;});
     var _dm=dailyMonth;
-    var _wdIn=function(mi){var hol=['01-01','04-03','04-06','05-01','05-14','05-25','12-25','12-26'];var cut=(settings.reportDate||'2026-11-15');if(mi===11&&settings.reportDate){var _c=new Date(settings.reportDate+'T12:00:00');_c.setDate(_c.getDate()-1);cut=_c.toISOString().slice(0,10);}var n=0,dm=new Date(2026,mi+1,0).getDate();for(var d=1;d<=dm;d++){var dt=new Date(2026,mi,d),wd=dt.getDay();if(wd===0||wd===6)continue;var mm=('0'+(mi+1)).slice(-2),dd=('0'+d).slice(-2);if(hol.indexOf(mm+'-'+dd)>=0)continue;if('2026-'+mm+'-'+dd>cut)continue;n++;}return n;};
+    var _y27=/27$/.test(_dm),_YR=_y27?2027:2026;
+    if(_y27){_dm=_dm.slice(0,-2);var _D27=(typeof dailyData2027!=='undefined')?dailyData2027:{};_mKeys.forEach(function(k,i){var o=_D27[k]||{_total:[]};_dailyLookup[k]=o;_dailySrc[i]=o;_mTotals[k]=(o._total||[]).reduce(function(a,b){return a+(b||0);},0);});_mDays.Feb=28;}
+    var _wdIn=function(mi){var hol=_y27?['01-01','03-26','03-29','05-01','05-06','05-17','10-03','12-25','12-26']:['01-01','04-03','04-06','05-01','05-14','05-25','12-25','12-26'];var cut=(settings.reportDate||'2026-11-15');if((_y27||mi===11)&&settings.reportDate){var _c=new Date(settings.reportDate+'T12:00:00');_c.setDate(_c.getDate()-1);cut=_c.toISOString().slice(0,10);}var n=0,dm=new Date(_YR,mi+1,0).getDate();for(var d=1;d<=dm;d++){var dt=new Date(_YR,mi,d),wd=dt.getDay();if(wd===0||wd===6)continue;var mm=('0'+(mi+1)).slice(-2),dd=('0'+d).slice(-2);if(hol.indexOf(mm+'-'+dd)>=0)continue;if(_YR+'-'+mm+'-'+dd>cut)continue;n++;}return n;};
     var _avgFmt=function(t,w){return w>0?(t/w).toFixed(1).replace('.',','):'–';};
     html+='<div class="card" style="border:2px solid #E4A489;margin-top:16px;">';
     html+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">';
-    html+='<div><h2>Sales per Day &mdash; '+(_dm==='Total'?'2026 Full Year':(_mLabels[_dm]||_dm)+' 2026')+esc(chartAgencyLabel)+'</h2>';
+    html+='<div><h2>Sales per Day &mdash; '+(_dm==='Total'?_YR+' Full Year':(_mLabels[_dm]||_dm)+' '+_YR)+esc(chartAgencyLabel)+'</h2>';
     html+='<p style="color:#64748b;">'+(_dm==='Total'?'Daily gross sales Jan–Sep (Signed + Cancelled) · SR'+(settings.srNumber||67):'Gross by creation date (Signed + Cancelled) · SR'+(settings.srNumber||67))+'</p></div>';
     if(selectedAgencies&&selectedAgencies.length===1&&agencyLogos[selectedAgencies[0]]){html+=agencyLogos[selectedAgencies[0]].replace('<svg ','<svg style="height:40px;width:auto;" ');}
     if(_dm==='Total'){
@@ -2023,11 +2036,9 @@ function render(){
     }
     html+='<span class="badge tag-success">SR'+(settings.srNumber||67)+'</span>';
     html+='</div>';
-    html+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;">';
-    _mKeys.concat(['Total']).forEach(function(m){
-      var act=_dm===m;
-      html+='<button onclick="dailyMonth=\''+m+'\';render();" style="padding:4px 14px;border-radius:6px;border:1.5px solid '+(act?'#2563eb':'#e2e8f0')+';background:'+(act?'#2563eb':'#fff')+';color:'+(act?'#fff':'#475569')+';font-size:12px;font-weight:'+(act?'700':'500')+';cursor:pointer;">'+m+'</button>';
-    });
+    var _bt=function(val,lab){var act=dailyMonth===val;return '<button onclick="dailyMonth=\''+val+'\';render();" style="padding:4px 14px;border-radius:6px;border:1.5px solid '+(act?'#2563eb':'#e2e8f0')+';background:'+(act?'#2563eb':'#fff')+';color:'+(act?'#fff':'#475569')+';font-size:12px;font-weight:'+(act?'700':'500')+';cursor:pointer;min-width:52px;">'+lab+'</button>';};
+    html+='<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px;">';
+    [['2026',''],['2027','27']].forEach(function(y){html+='<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><span style="width:44px;font-size:12px;font-weight:800;color:#64748b;">'+y[0]+'</span>'+_mKeys.concat(['Total']).map(function(m){return _bt(m+y[1],m);}).join('')+'</div>';});
     html+='</div>';
     if(_dm==='Total'){
       // Build full-year daily array with month separator metadata
