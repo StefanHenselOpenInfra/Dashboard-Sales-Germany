@@ -424,6 +424,7 @@ var sales2027={'Brandenburg':[0,0,0,0],'Bayern':[0,0,0,0],'Niedersachsen':[0,0,0
 var hp02027={'Brandenburg':[0,0,0,0],'Bayern':[0,0,0,0],'Niedersachsen':[0,0,0,0]}; /* HP0 brutto, ohne Ziel, separat */
 var build2027={'Brandenburg':[0,0,0,0],'Bayern':[0,0,0,0],'Niedersachsen':[0,0,0,0]}; /* Build brutto, ohne Ziel, separat */
 function setKpiYear(y){kpiYear=y;render();}
+function _o27carryTxt(n,m){return n+' open VZF carried over from 2026 into '+m+' 2027 (current status, list 4107)';}
 var dailyData2027={}; /* {Jan:{_total:[31],Agentur:[31]},...} brutto nach Erstelldatum 2027 */
 var agency2027Monthly={}; /* {Agentur:[Jan..Dez]} brutto 2027 */
 function agency27Html(vp){
@@ -1833,7 +1834,7 @@ function render(){
   // OneFlow overview
   (function(){
     var O=(typeof oneflowOverview!=='undefined')?oneflowOverview:null; if(!O) return;
-    if(kpiYear==='2027'){var _z=O.months.map(function(){return 0;});var _o27=(typeof oneflowOverview2027!=='undefined')?oneflowOverview2027:{};O={asOf:O.asOf,months:O.months,pending:_o27.pending||_z,signedMissing:_o27.signedMissing||_z,note:_o27.note||'2027: VZF pending / signed but missing by signing month 2027. Open VZF from December 2026 are shown under 2026.'};}
+    if(kpiYear==='2027'){var _z=O.months.map(function(){return 0;});var _o27=(typeof oneflowOverview2027!=='undefined')?oneflowOverview2027:{};var _cm=(O.asOf||'').slice(0,4)==='2027'?parseInt(O.asOf.slice(5,7),10)-1:0;var _p=(_o27.pending||_z).slice();var _carry=O.pending.reduce(function(a,b){return a+b;},0);_p[_cm]+=_carry;var _sm=(_o27.signedMissing||_z).slice();_sm[_cm]+=O.signedMissing.reduce(function(a,b){return a+b;},0);O={asOf:O.asOf,months:O.months,pending:_p,signedMissing:_sm,note:(_o27.note||'2027: VZF pending by month')+(_carry?' · '+_o27carryTxt(_carry,O.months[_cm]):'')};}
     html+='<div class="card" style="margin-bottom:20px;">';
     html+='<div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:16px;"><h2 style="display:flex;align-items:center;">🔄 One Flow Overview '+kpiYear+_cardLogo()+'</h2><span style="font-size:12px;color:#64748b;">Stand '+esc(O.asOf.split('-').reverse().join('.'))+'</span></div>';
     html+='<div style="overflow-x:auto;border-radius:1rem;border:1px solid #e2e8f0;"><table style="table-layout:fixed;width:100%;min-width:1250px;">'+_ovCols2()+'<thead style="background:#f1f5f9;"><tr><th colspan="2" style="text-align:left;">Category</th>';
